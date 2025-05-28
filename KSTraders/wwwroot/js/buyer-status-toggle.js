@@ -24,4 +24,3 @@ async function toggleStatus(buyerId, newStatus) {
         alert("Error updating status. Please try again.");
     }
 }
-
