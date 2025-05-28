@@ -1,0 +1,16 @@
+﻿@model KSTraders.Models.Resources.UserUpdateModel
+
+@{
+    ViewData["Title"] = "Edit User";
+}
+
+<div class="container mt-4">
+    <h2>Edit User</h2>
+
+    <form asp-action="Edit" method="post">
+        <partial name="_UserForm" model="Model" />
+        <input type="hidden" asp-for="UserId" />
+        <button type="submit" class="btn btn-primary">Update</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>

@@ -1,0 +1,35 @@
+﻿@model KSTraders.Models.Resources.UserViewModel
+
+@{
+    ViewData["Title"] = "User Details";
+}
+
+<div class="container mt-4">
+    <h2>User Details</h2>
+
+    <dl class="row">
+        <dt class="col-sm-2">First Name</dt>
+        <dd class="col-sm-10">@Model.FirstName</dd>
+
+        <dt class="col-sm-2">Last Name</dt>
+        <dd class="col-sm-10">@Model.LastName</dd>
+
+        <dt class="col-sm-2">User Name</dt>
+        <dd class="col-sm-10">@Model.UserName</dd>
+
+        <dt class="col-sm-2">Email</dt>
+        <dd class="col-sm-10">@Model.Email</dd>
+
+        <dt class="col-sm-2">DOB</dt>
+        <dd class="col-sm-10">@Model.DOB.ToString("yyyy-MM-dd")</dd>
+
+        <dt class="col-sm-2">Status</dt>
+        <dd class="col-sm-10">
+            @(Model.IsActive ? "Active" : "Inactive") / @(Model.IsLocked ? "Locked" : "Unlocked")
+        </dd>
+    </dl>
+
+    <a asp-action="Edit" asp-route-id="@Model.UserId" class="btn btn-warning">Edit</a>
+    <a asp-action="Delete" asp-route-id="@Model.UserId" class="btn btn-warning">Delete</a>
+    <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+</div>

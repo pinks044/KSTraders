@@ -1,0 +1,104 @@
+﻿@model KSTraders.Models.Buyer.BuyerUpdateModel
+
+@{
+    ViewData["Title"] = "Edit Buyer";
+}
+
+<div class="container my-5">
+    <h2 class="mb-4 border-start border-5 border-primary ps-3 fw-bold text-primary">Edit Buyer</h2>
+
+    <div class="card shadow-sm p-4 bg-white rounded-3">
+        <form asp-action="Edit" method="post" novalidate>
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-12">
+                    <label asp-for="Name" class="form-label fw-semibold"></label>
+                    <input asp-for="Name" class="form-control form-control-lg" placeholder="Enter full name" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="Address1" class="form-label fw-semibold"></label>
+                    <input asp-for="Address1" class="form-control" placeholder="Address line 1" />
+                    <span asp-validation-for="Address1" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Address2" class="form-label fw-semibold"></label>
+                    <input asp-for="Address2" class="form-control" placeholder="Address line 2" />
+                    <span asp-validation-for="Address2" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label asp-for="City" class="form-label fw-semibold"></label>
+                    <input asp-for="City" class="form-control" placeholder="City" />
+                    <span asp-validation-for="City" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="State" class="form-label fw-semibold"></label>
+                    <input asp-for="State" class="form-control" placeholder="State" />
+                    <span asp-validation-for="State" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Country" class="form-label fw-semibold"></label>
+                    <input asp-for="Country" class="form-control" placeholder="Country" />
+                    <span asp-validation-for="Country" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <label asp-for="Pincode" class="form-label fw-semibold"></label>
+                    <input asp-for="Pincode" class="form-control" placeholder="Pincode" />
+                    <span asp-validation-for="Pincode" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="MobileNumber" class="form-label fw-semibold"></label>
+                    <input asp-for="MobileNumber" class="form-control" placeholder="Mobile Number" />
+                    <span asp-validation-for="MobileNumber" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="AlternateNumber" class="form-label fw-semibold"></label>
+                    <input asp-for="AlternateNumber" class="form-control" placeholder="Alternate Number (Optional)" />
+                    <span asp-validation-for="AlternateNumber" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="GSTNumber" class="form-label fw-semibold"></label>
+                    <input asp-for="GSTNumber" class="form-control" placeholder="GST Number" />
+                    <span asp-validation-for="GSTNumber" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label fw-semibold"></label>
+                    <input asp-for="Email" type="email" class="form-control" placeholder="Email Address" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="form-check form-switch mb-4">
+                <input asp-for="IsActive" class="form-check-input" id="IsActiveSwitch" />
+                <label asp-for="IsActive" class="form-check-label fw-semibold" for="IsActiveSwitch">Active Status</label>
+            </div>
+
+            <div class="d-flex gap-3">
+                <button type="submit" class="btn btn-primary btn-lg d-flex align-items-center">
+                    <i class="bi bi-pencil-fill me-2"></i> Update Buyer
+                </button>
+                <a asp-action="BuyerIndex" class="btn btn-outline-secondary btn-lg d-flex align-items-center">
+                    <i class="bi bi-arrow-left-circle me-2"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,130 @@
+﻿@model KSTraders.Models.Buyer.BuyerListViewModel
+@using Microsoft.AspNetCore.Antiforgery
+@inject IAntiforgery Antiforgery
+
+@{
+    ViewData["Title"] = "Buyers";
+
+    // For toggling sort order links
+    string GetSortParam(string column)
+    {
+        if (Model.SortOrder.StartsWith(column))
+        {
+            return Model.SortOrder.EndsWith("asc") ? $"{column}_desc" : $"{column}_asc";
+        }
+        return $"{column}_asc";
+    }
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+
+<h2>Buyers</h2>
+
+<div class="mb-3 d-flex justify-content-between align-items-center">
+    <form method="get" class="d-flex align-items-center" id="filterForm">
+        <label for="isActiveFilter" class="me-2">Show:</label>
+        <select id="isActiveFilter" name="isActive" class="form-select me-3" style="width: auto;" onchange="this.form.submit()">
+            <option value="" selected="@(Model.IsActive == null ? "selected" : null)">All</option>
+            <option value="true" selected="@(Model.IsActive == true ? "selected" : null)">Active</option>
+            <option value="false" selected="@(Model.IsActive == false ? "selected" : null)">Inactive</option>
+        </select>
+        <label for="sortOrder" class="me-2">Sort by:</label>
+        <select id="sortOrder" name="sortOrder" class="form-select me-3" style="width: auto;" onchange="this.form.submit()">
+            <option value="name_asc" selected="@(Model.SortOrder == "name_asc" ? "selected" : null)">Name ↑</option>
+            <option value="name_desc" selected="@(Model.SortOrder == "name_desc" ? "selected" : null)">Name ↓</option>
+            <option value="city_asc" selected="@(Model.SortOrder == "city_asc" ? "selected" : null)">City ↑</option>
+            <option value="city_desc" selected="@(Model.SortOrder == "city_desc" ? "selected" : null)">City ↓</option>
+            <option value="state_asc" selected="@(Model.SortOrder == "state_asc" ? "selected" : null)">State ↑</option>
+            <option value="state_desc" selected="@(Model.SortOrder == "state_desc" ? "selected" : null)">State ↓</option>
+        </select>
+        <form method="get" asp-controller="Buyer" asp-action="SearchBuyers" class="d-flex mb-3" id="searchForm">
+            <input type="text" name="searchTerm" value="@Model?.SearchTerm" class="form-control me-2"
+                   placeholder="Search buyers..." style="max-width: 300px;" />
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+    </form>
+    
+
+    <a asp-controller="Buyer" asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i> Add Buyer
+    </a>
+</div>
+
+<table class="table table-hover align-middle buyer-grid">
+    <thead class="table-light">
+        <tr>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th>Name</th>
+            <th>Address</th>
+            <th>City</th>
+            <th>State</th>
+            <th>Phone</th>
+            <th>Email</th>
+            <th>GST</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var buyer in Model.Buyers)
+        {
+            <tr>
+                <td>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox"
+                               id="statusSwitch_@buyer.Id"
+                               @(buyer.IsActive ? "checked" : "")
+                               onchange="toggleStatus(@buyer.Id, this.checked)">
+                    </div>
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@buyer.Id" class="action-icon text-warning">
+                        <i class="bi bi-pencil-square"></i>
+                    </a>
+                </td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@buyer.Id" class="action-icon text-info">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                </td>
+                <td>@buyer.Name</td>
+                <td>@(string.Join(", ", new[] { buyer.Address1, buyer.Address2 }.Where(s => !string.IsNullOrWhiteSpace(s))))</td>
+                <td>@buyer.City</td>
+                <td>@buyer.State</td>
+                <td>@buyer.MobileNumber</td>
+                <td>@buyer.Email</td>
+                <td>@buyer.GSTNumber</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Pagination UI here (optional) -->
+
+<style>
+    .btn i.bi {
+        font-size: 1.1rem;
+    }
+    td, th {
+        vertical-align: middle !important;
+        text-align: center;
+    }
+    .buyer-grid .action-icon {
+        font-size: 1.25rem;
+        margin-right: 3px;
+        display: inline-block;
+    }
+    .buyer-grid .form-switch {
+        padding-left: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+</style>
+
+@section Scripts {
+    @Html.AntiForgeryToken()
+    <script src="~/js/buyer-status-toggle.js">
+        </script>
+}

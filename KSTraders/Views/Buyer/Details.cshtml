@@ -1,0 +1,119 @@
+﻿@model KSTraders.Models.Buyer.BuyerViewModel
+
+@{
+    ViewData["Title"] = "Buyer Details";
+}
+
+<div class="container my-4">
+    <h2 class="mb-4 text-primary border-bottom pb-2">Buyer Details</h2>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="row mb-3 align-items-center">
+                <div class="col-sm-3 fw-semibold text-secondary">
+                    <i class="bi bi-person-fill me-2"></i>Name:
+                </div>
+                <div class="col-sm-9 fs-5">
+                    @Model.Name
+                </div>
+            </div>
+
+            <div class="row mb-3 align-items-center">
+                <div class="col-sm-3 fw-semibold text-secondary">
+                    <i class="bi bi-geo-alt-fill me-2"></i>Address1:
+                </div>
+                <div class="col-sm-9 fs-5">
+                    @Model.Address1
+                </div>
+            </div>
+
+            <div class="row mb-3 align-items-center">
+                <div class="col-sm-3 fw-semibold text-secondary">
+                    <i class="bi bi-building me-2"></i>Address2:
+                </div>
+                <div class="col-sm-9 fs-5">
+                    @Model.Address2
+                </div>
+            </div>
+
+            <div class="row mb-3 align-items-center">
+                <div class="col-sm-3 fw-semibold text-secondary">
+                    <i class="bi bi-geo-alt me-2"></i>City:
+                </div>
+                <div class="col-sm-3 fs-5">
+                    @Model.City
+                </div>
+
+                <div class="col-sm-3 fw-semibold text-secondary">
+                    <i class="bi bi-flag me-2"></i>State:
+                </div>
+                <div class="col-sm-3 fs-5">
+                    @Model.State
+                </div>
+            </div>
+
+            <div class="row mb-3 align-items-center">
+                <div class="col-sm-3 fw-semibold text-secondary">
+                    <i class="bi bi-globe me-2"></i>Country:
+                </div>
+                <div class="col-sm-3 fs-5">
+                    @Model.Country
+                </div>
+
+                <div class="col-sm-3 fw-semibold text-secondary">
+                    <i class="bi bi-mailbox me-2"></i>Pincode:
+                </div>
+                <div class="col-sm-3 fs-5">
+                    @Model.Pincode
+                </div>
+            </div>
+
+            <div class="row mb-3 align-items-center">
+                <div class="col-sm-3 fw-semibold text-secondary">
+                    <i class="bi bi-phone-fill me-2"></i>Mobile Number:
+                </div>
+                <div class="col-sm-3 fs-5">
+                    @Model.MobileNumber
+                </div>
+
+                <div class="col-sm-3 fw-semibold text-secondary">
+                    <i class="bi bi-phone me-2"></i>Alternate Number:
+                </div>
+                <div class="col-sm-3 fs-5">
+                    @Model.AlternateNumber
+                </div>
+            </div>
+
+            <div class="row mb-3 align-items-center">
+                <div class="col-sm-3 fw-semibold text-secondary">
+                    <i class="bi bi-credit-card-2-front-fill me-2"></i>GST Number:
+                </div>
+                <div class="col-sm-3 fs-5">
+                    @Model.GSTNumber
+                </div>
+
+                <div class="col-sm-3 fw-semibold text-secondary">
+                    <i class="bi bi-envelope-fill me-2"></i>Email:
+                </div>
+                <div class="col-sm-3 fs-5">
+                    @Model.Email
+                </div>
+            </div>
+
+            <div class="row mb-4 align-items-center">
+                <div class="col-sm-3 fw-semibold text-secondary">
+                    <i class="bi bi-toggle-on me-2"></i>Status:
+                </div>
+                <div class="col-sm-9 fs-5">
+                    <span class="badge @(Model.IsActive ? "bg-success" : "bg-danger")">
+                        @(Model.IsActive ? "Active" : "Inactive")
+                    </span>
+                </div>
+            </div>
+
+            <a asp-action="BuyerIndex" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left-circle me-1"></i> Back to List
+            </a>
+        </div>
+    </div>
+</div>

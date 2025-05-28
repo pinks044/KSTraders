@@ -1,0 +1,120 @@
+﻿@inject IHttpContextAccessor HttpContextAccessor
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - KS Traders</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" />
+
+
+
+
+    <!-- Site CSS -->
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body class="@(ViewData["IsLoginPage"] as bool? == true ? "login-page" : "")">
+    @{
+        var isLoggedIn = HttpContextAccessor.HttpContext.Session.GetInt32("UserId") != null;
+    }
+    <div class="container-fluid">
+        <div class="row">
+            @if (isLoggedIn)
+            {
+                <!-- Sidebar -->
+                <nav class="col-md-2 d-md-block bg-white sidebar shadow-sm min-vh-100 border-end">
+                    <div class="position-sticky pt-3 d-flex flex-column h-100">
+                        <div class="text-center mb-3">
+                            <h5 class="mt-2 fw-bold">KS Traders</h5>
+                        </div>
+
+                        <!-- Smart Search -->
+                        <div class="px-3 mb-3">
+                            <input type="text" class="form-control form-control-sm" placeholder="🔍 Search..."
+                                   onkeyup="filterSidebar(this.value)" />
+                        </div>
+
+                        <ul class="nav flex-column px-2" id="sidebarMenu">
+                            <li class="nav-item">
+                                <a class="nav-link d-flex align-items-center gap-2 @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")"
+                                   asp-controller="Home" asp-action="Index">
+                                    🏠 <span>Dashboard</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link d-flex align-items-center gap-2 @(ViewContext.RouteData.Values["controller"]?.ToString() == "PurchaseOrder" ? "active" : "")"
+                                   asp-controller="PurchaseOrder" asp-action="Index">
+                                    📦 <span>Purchase Orders</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link d-flex align-items-center gap-2 @(ViewContext.RouteData.Values["controller"]?.ToString() == "User" ? "active" : "")"
+                                   asp-controller="User" asp-action="Index">
+                                    👥 <span>Users</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link d-flex align-items-center gap-2 @(ViewContext.RouteData.Values["controller"]?.ToString() == "Invoice" ? "active" : "")"
+                                   asp-controller="Invoice" asp-action="Index">
+                                    🧾 <span>Invoices</span>
+                                </a>
+                            </li>
+                           <li class="nav-item">
+                                <a class="nav-link d-flex align-items-center gap-2 @(ViewContext.RouteData.Values["controller"]?.ToString() == "Buyer" ? "active" : "")"
+                                   asp-controller="Buyer" asp-action="BuyerIndex">
+                                    🧍 <span>Buyers</span>
+                                </a>
+                           </li>
+                            <li class="nav-item mt-auto">
+                                <a class="nav-link text-danger d-flex align-items-center gap-2"
+                                   asp-controller="Account" asp-action="Logout">
+                                    🚪 <span>Logout</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
+            }
+            <!-- Smart Sidebar Filter Script -->
+            <script>
+                function filterSidebar(query) {
+                    query = query.toLowerCase();
+                    const links = document.querySelectorAll("#sidebarMenu .nav-link");
+
+                    links.forEach(link => {
+                        const text = link.innerText.toLowerCase();
+                        link.parentElement.style.display = text.includes(query) ? "" : "none";
+                    });
+                }
+            </script>
+            <!-- Main content -->
+            <main class="@(isLoggedIn ? "col-md-10" : "col-md-12") ms-sm-auto px-md-4">
+                @await Html.PartialAsync("_Toast")
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <footer class="text-center py-3 text-muted small">
+        &copy; @DateTime.Now.Year - KS Traders
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        setTimeout(() => {
+            const toasts = document.querySelectorAll('.toast');
+            toasts.forEach(toast => {
+                const bsToast = bootstrap.Toast.getOrCreateInstance(toast);
+                bsToast.hide();
+            });
+        }, 3000);
+    </script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
