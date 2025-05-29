@@ -1,10 +1,12 @@
-using System.Diagnostics;
 using KSTraders.Models;
 using KSTraders.Models.Resources;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Diagnostics;
 
 namespace KSTraders.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
@@ -16,6 +18,11 @@ namespace KSTraders.Controllers
 
         public IActionResult Index()
         {
+            if (HttpContext.Session.GetInt32("UserId") == null)
+            {
+                return RedirectToAction("Logout", "Account");
+            }
+
             return View();
         }
 

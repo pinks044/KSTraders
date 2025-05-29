@@ -10,7 +10,7 @@ using System.Linq;
 
 namespace KSTraders.Controllers
 {
-
+    [Authorize]
     public class BuyerController : Controller
     {
         private readonly ISqlHelper _sqlHelper;

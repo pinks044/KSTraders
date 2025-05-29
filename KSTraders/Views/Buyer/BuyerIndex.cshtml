@@ -21,38 +21,68 @@
 
 <h2>Buyers</h2>
 
-<div class="mb-3 d-flex justify-content-between align-items-center">
-    <form method="get" asp-controller="Buyer" asp-action="BuyerIndex" class="d-flex align-items-center flex-wrap w-100" id="filterForm">
+<div class="row align-items-center mb-4">
+    <!-- Left: Filter Form -->
+    <div class="col-md-9 col-sm-12">
+        <form method="get"
+              asp-controller="Buyer"
+              asp-action="BuyerIndex"
+              class="row g-2 align-items-center"
+              id="filterForm">
 
-        <label for="isActiveFilter" class="me-2">Show:</label>
-        <select id="isActiveFilter" name="isActive" class="form-select me-3" style="width: auto;" onchange="this.form.submit()">
-            <option value="" selected="@(Model.IsActive == null ? "selected" : null)">All</option>
-            <option value="true" selected="@(Model.IsActive == true ? "selected" : null)">Active</option>
-            <option value="false" selected="@(Model.IsActive == false ? "selected" : null)">Inactive</option>
-        </select>
+            <div class="col-auto">
+                <label for="isActiveFilter" class="col-form-label">Show:</label>
+            </div>
+            <div class="col-auto">
+                <select id="isActiveFilter" name="isActive"
+                        class="form-select form-select-sm"
+                        onchange="this.form.submit()">
+                    <option value="" selected="@(Model.IsActive == null ? "selected" : null)">All</option>
+                    <option value="true" selected="@(Model.IsActive == true ? "selected" : null)">Active</option>
+                    <option value="false" selected="@(Model.IsActive == false ? "selected" : null)">Inactive</option>
+                </select>
+            </div>
 
-        <label for="sortOrder" class="me-2">Sort by:</label>
-        <select id="sortOrder" name="sortOrder" class="form-select me-3" style="width: auto;" onchange="this.form.submit()">
-            <option value="name_asc" selected="@(Model.SortOrder == "name_asc" ? "selected" : null)">Name ↑</option>
-            <option value="name_desc" selected="@(Model.SortOrder == "name_desc" ? "selected" : null)">Name ↓</option>
-            <option value="city_asc" selected="@(Model.SortOrder == "city_asc" ? "selected" : null)">City ↑</option>
-            <option value="city_desc" selected="@(Model.SortOrder == "city_desc" ? "selected" : null)">City ↓</option>
-            <option value="state_asc" selected="@(Model.SortOrder == "state_asc" ? "selected" : null)">State ↑</option>
-            <option value="state_desc" selected="@(Model.SortOrder == "state_desc" ? "selected" : null)">State ↓</option>
-        </select>
+            <div class="col-auto">
+                <label for="sortOrder" class="col-form-label">Sort by:</label>
+            </div>
+            <div class="col-auto">
+                <select id="sortOrder" name="sortOrder"
+                        class="form-select form-select-sm"
+                        onchange="this.form.submit()">
+                    <option value="name_asc" selected="@(Model.SortOrder == "name_asc" ? "selected" : null)">Name ↑</option>
+                    <option value="name_desc" selected="@(Model.SortOrder == "name_desc" ? "selected" : null)">Name ↓</option>
+                    <option value="city_asc" selected="@(Model.SortOrder == "city_asc" ? "selected" : null)">City ↑</option>
+                    <option value="city_desc" selected="@(Model.SortOrder == "city_desc" ? "selected" : null)">City ↓</option>
+                    <option value="state_asc" selected="@(Model.SortOrder == "state_asc" ? "selected" : null)">State ↑</option>
+                    <option value="state_desc" selected="@(Model.SortOrder == "state_desc" ? "selected" : null)">State ↓</option>
+                </select>
+            </div>
 
-        <input type="text" name="searchTerm" value="@Model?.SearchTerm"
-               class="form-control me-2 mt-2"
-               placeholder="Search buyers..."
-               oninput="debouncedSearch()"
-               style="max-width: 300px;" />
+            <div class="col-auto">
+                <input type="text"
+                       name="searchTerm"
+                       value="@Model?.SearchTerm"
+                       class="form-control form-control-sm"
+                       placeholder="Search buyers..."
+                       oninput="debouncedSearch()" />
+            </div>
+        </form>
+    </div>
 
-    </form>
-
-    <a asp-controller="Buyer" asp-action="Create" class="btn btn-primary mt-2 mt-sm-0">
-        <i class="bi bi-plus-circle me-1"></i> Add Buyer
-    </a>
+    <!-- Right: Add Button -->
+    <div class="col-md-3 col-sm-12 text-md-end text-sm-start mt-2 mt-md-0">
+        <a asp-controller="Buyer"
+           asp-action="Create"
+           class="btn btn-success rounded-pill shadow-sm px-4 py-2 d-inline-flex align-items-center"
+           style="font-size: 0.95rem;">
+            <i class="bi bi-plus-circle me-2"></i>
+            Add Buyer
+        </a>
+    </div>
 </div>
+
+
 
 <table class="table table-hover align-middle buyer-grid">
     <thead class="table-light">

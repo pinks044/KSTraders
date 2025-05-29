@@ -1,11 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Dapper;
 using KSTraders.Models.Resources;
-using Dapper;
-using System.Data;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
+using System.Data;
 
 namespace KSTraders.Controllers
 {
+    [Authorize]
     public class UserController : Controller
     {
         private readonly ISqlHelper _sqlHelper;
