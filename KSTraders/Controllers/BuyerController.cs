@@ -23,12 +23,13 @@ namespace KSTraders.Controllers
             _antiforgery = antiforgery;
         }
 
+        [HttpGet]
         public IActionResult BuyerIndex(string? searchTerm = null, bool? isActive = null, string sortOrder = "name_asc", int page = 1)
         {
             const int PageSize = 10;
 
             var parameters = new DynamicParameters();
-            parameters.Add("@SearchTerm", searchTerm);
+            parameters.Add("@SearchTerm", searchTerm ?? ""); // default to empty string
             parameters.Add("@IsActive", isActive);
             parameters.Add("@SortOrder", sortOrder);
             parameters.Add("@Page", page);
@@ -51,6 +52,7 @@ namespace KSTraders.Controllers
 
             return View(viewModel);
         }
+
 
 
         [HttpGet]
