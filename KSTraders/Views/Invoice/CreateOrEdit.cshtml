@@ -1,0 +1,158 @@
+﻿@model KSTraders.Models.Invoice.InvoiceModel
+
+@{
+    ViewData["Title"] = Model.InvoiceId == 0 ? "Create Invoice" : "Edit Invoice";
+    string formAction = Model.InvoiceId == 0 ? "Create" : "Edit";
+    var unitListJson = System.Text.Json.JsonSerializer.Serialize(Model.UnitList);
+}
+
+@using Newtonsoft.Json
+
+<input type="hidden" id="unitOptionsJson" value='@Html.Raw(JsonConvert.SerializeObject(Model.UnitList))' />
+
+<h2 class="mb-4 text-primary fw-bold border-bottom pb-2">@ViewData["Title"]</h2>
+
+<link rel="stylesheet" href="~/css/Invoice.css" />
+
+<form asp-action="@formAction" asp-controller="Invoice" method="post" id="invoiceForm" novalidate>
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="InvoiceId" />
+
+    <div class="mb-4">
+        <label asp-for="InvoiceDate" class="form-label fw-semibold fs-5">Invoice Date</label>
+        <input asp-for="InvoiceDate" type="date" class="form-control form-control-lg shadow-sm" autocomplete="off" />
+        <span asp-validation-for="InvoiceDate" class="text-danger"></span>
+    </div>
+
+    <fieldset class="mb-5">
+        <legend>Buyer Details</legend>
+
+        <div class="mb-3 position-relative">
+            <input id="BuyerName" name="BuyerName" type="text" class="form-control form-control-lg shadow-sm" value="@Model.BuyerName" autocomplete="off" placeholder="Search Buyer by Name" />
+            <span asp-validation-for="BuyerName" class="text-danger"></span>
+            <div id="buyerSearchResults" class="list-group position-absolute w-100"></div>
+        </div>
+        <input type="hidden" asp-for="BuyerId" id="BuyerId"/>
+
+        <div class="mb-3 form-floating">
+            <input asp-for="BuyerAddress" class="form-control shadow-sm" id="BuyerAddress" readonly placeholder="Buyer Address" />
+            <label for="BuyerAddress">Full Address</label>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-md-6 form-floating">
+                <input asp-for="BuyerGSTNumber" class="form-control shadow-sm" id="BuyerGSTNumber" readonly placeholder="GST Number" />
+                <label for="BuyerGSTNumber">GST Number</label>
+            </div>
+            <div class="col-md-6 form-floating">
+                <input asp-for="BuyerMobileNumber" class="form-control shadow-sm" id="BuyerMobileNumber" readonly placeholder="Mobile Number" />
+                <label for="BuyerMobileNumber">Mobile Number</label>
+            </div>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6 form-floating">
+                <input asp-for="PurchaseOrderNumber" class="form-control shadow-sm" placeholder="PO Number" />
+                <label asp-for="PurchaseOrderNumber">PO Number</label>
+                <span asp-validation-for="PurchaseOrderNumber" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 form-floating">
+                <input asp-for="PurchaseOrderDate" type="date" class="form-control shadow-sm" placeholder="PO Date" />
+                <label asp-for="PurchaseOrderDate">PO Date</label>
+                <span asp-validation-for="PurchaseOrderDate" class="text-danger"></span>
+            </div>
+        </div>
+    </fieldset>
+
+    <fieldset class="mb-4 bg-white">
+        <legend>Invoice Items</legend>
+
+        <table class="table table-hover align-middle" id="invoiceItemsTable">
+            <thead>
+                <tr>
+                    <th class="text-center">Sr No</th>
+                    <th>Goods Description</th>
+                    <th class="text-end">Quantity</th>
+                    <th>Unit</th>
+                    <th class="text-end">Unit Price</th>
+                    <th class="text-end">Amount</th>
+                    <th class="text-center">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- JS dynamically appends rows here with proper naming like InvoiceItems[0].GoodsDescription -->
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="4" class="text-end fw-semibold">Freight Charges:</td>
+                    <td colspan="2">
+                        <input asp-for="FreightCharges" type="number" step="0.01" min="0" class="form-control form-control-sm shadow-sm" id="freightChargesInput" />
+                        <span asp-validation-for="FreightCharges" class="text-danger"></span>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="text-end fw-semibold">CGST %:</td>
+                    <td colspan="2">
+                        <input asp-for="CGSTPercent" type="number" step="0.01" min="0" max="100" class="form-control form-control-sm shadow-sm" id="cgstPercentInput" />
+                        <span asp-validation-for="CGSTPercent" class="text-danger"></span>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="text-end fw-semibold">SGST %:</td>
+                    <td colspan="2">
+                        <input asp-for="SGSTPercent" type="number" step="0.01" min="0" max="100" class="form-control form-control-sm shadow-sm" id="sgstPercentInput" />
+                        <span asp-validation-for="SGSTPercent" class="text-danger"></span>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="text-end fw-semibold">IGST %:</td>
+                    <td colspan="2">
+                        <input asp-for="IGSTPercent" type="number" step="0.01" min="0" max="100" class="form-control form-control-sm shadow-sm" id="igstPercentInput" />
+                        <span asp-validation-for="IGSTPercent" class="text-danger"></span>
+                    </td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="text-end fw-bold">Taxable Value + Freight Charges:</td>
+                    <td colspan="2" id="taxableValueDisplay" class="fw-bold text-end"></td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="text-end fw-bold">CGST (<span id="cgstPercentDisplay">@Model.CGSTPercent ?? 0</span> %):</td>
+                    <td colspan="2" id="cgstAmountDisplay" class="fw-bold text-end"></td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="text-end fw-bold">SGST (<span id="sgstPercentDisplay">@Model.SGSTPercent ?? 0</span> %):</td>
+                    <td colspan="2" id="sgstAmountDisplay" class="fw-bold text-end"></td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="text-end fw-bold">IGST (<span id="igstPercentDisplay">@Model.IGSTPercent ?? 0</span> %):</td>
+                    <td colspan="2" id="igstAmountDisplay" class="fw-bold text-end"></td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="text-end fs-5 fw-bold">Grand Total:</td>
+                    <td colspan="2" id="grandTotalDisplay" class="fs-5 fw-bold text-end"></td>
+                </tr>
+                <tr>
+                    <td colspan="4" class="text-end fw-semibold">Square Off Amount:</td>
+                    <td colspan="2" id="squareOffAmountDisplay" class="fw-semibold text-end"></td>
+                </tr>
+            </tfoot>
+        </table>
+    </fieldset>
+
+    <div class="mb-4 d-flex flex-wrap gap-3 align-items-center">
+        <button id="saveInvoiceBtn" type="submit" class="btn btn-success btn-lg px-4 shadow-sm">
+            @((Model.InvoiceId == 0) ? "Save Invoice" : "Update Invoice")
+        </button>
+        <a asp-action="InvoiceIndex" class="btn btn-outline-secondary btn-lg px-4">Cancel</a>
+        <button type="button" id="btnClear" class="btn btn-secondary btn-lg px-4 shadow-sm">Clear</button>
+    </div>
+</form>
+
+
+@section Scripts {
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/js/Invoice.js" asp-append-version="true"></script>
+    <script src="~/js/InvoiceForm.js" asp-append-version="true"></script>
+    <partial name="_ValidationScriptsPartial" />
+}

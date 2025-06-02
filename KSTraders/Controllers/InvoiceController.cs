@@ -1,0 +1,239 @@
+﻿using Dapper;
+using KSTraders.Models;
+using KSTraders.Models.Buyer;
+using KSTraders.Models.Invoice;
+using KSTraders.Services;
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using System.Xml.Linq;
+using Microsoft.Extensions.Logging;
+
+
+namespace KSTraders.Controllers
+{
+    [Authorize]
+    public class InvoiceController : Controller
+    {
+        private readonly ISqlHelper _sqlHelper;
+        private readonly IAntiforgery _antiforgery;
+        private readonly IUnitService _unitService;
+        private readonly ILogger<InvoiceController> _logger;
+
+
+        public InvoiceController(ILogger<InvoiceController> logger,IUnitService unitService,ISqlHelper sqlHelper,IAntiforgery antiforgery)
+        {
+            _logger = logger;
+            _unitService = unitService;
+            _sqlHelper = sqlHelper;
+            _antiforgery = antiforgery;
+        }
+        public IActionResult InvoiceIndex()
+        {
+            return View();
+        }
+
+        [HttpGet]
+        public IActionResult Create()
+        {
+            var model = new InvoiceModel
+            {
+                InvoiceDate = DateTime.Today,
+                UnitList = _unitService.GetAllUnits() ?? new List<UnitModel>(),
+                InvoiceItems = new List<InvoiceItemModel> { new InvoiceItemModel() }
+            };
+            return View("CreateOrEdit", model);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Create(InvoiceModel model)
+        {
+            try
+            {
+                if (!ModelState.IsValid)
+                {
+                    model.UnitList = _unitService.GetAllUnits() ?? new List<UnitModel>();
+
+                    // Log the validation errors
+                    var errors = ModelState.Values
+                        .SelectMany(v => v.Errors)
+                        .Select(e => e.ErrorMessage)
+                        .ToList();
+
+                    string errorMessages = string.Join("; ", errors);
+
+                    _logger.LogWarning("Model validation failed: {Errors}", errorMessages);
+
+                    // Refill UnitList so the dropdown is not empty on validation error
+                    return View("CreateOrEdit", model);
+                }
+
+                int? userId = HttpContext.Session.GetInt32("UserId");
+
+                // Convert invoice summary and items to XML
+                var invoiceSummaryXml = ConvertInvoiceSummaryToXml(model);
+                var invoiceItemsXml = ConvertInvoiceItemsToXml(model.InvoiceItems);
+
+                // Prepare parameters for stored procedure
+                var param = new DynamicParameters();
+                param.Add("@InvoiceId", model.InvoiceId);
+                param.Add("@InvoiceDate", model.InvoiceDate);
+                param.Add("@InvoiceSummaryXML", invoiceSummaryXml, DbType.Xml);
+                param.Add("@ModifiedBy", userId);
+                param.Add("@InvoiceDetailsXML", invoiceItemsXml, DbType.Xml);
+
+                // Execute SP to insert or update invoice
+                _sqlHelper.ExecuteSP("USP_InsertOrUpdateInvoice", param);
+
+                TempData["SuccessMessage"] = "Invoice saved successfully.";
+                return RedirectToAction(nameof(InvoiceIndex));
+            }
+            catch (Exception ex)
+            {
+                // Log detailed error
+                _logger.LogError(ex, "Error occurred while creating invoice. InvoiceId: {InvoiceId}, UserId: {UserId}", model.InvoiceId, HttpContext.Session.GetInt32("UserId"));
+
+                model.UnitList = _unitService.GetAllUnits();
+
+                // Display user-friendly error
+                ModelState.AddModelError("", "An unexpected error occurred while saving the invoice.");
+
+                return View("CreateOrEdit", model);
+            }
+        }
+
+
+        [HttpGet]
+        public IActionResult Edit(int id)
+        {
+            var param = new DynamicParameters();
+            param.Add("@InvoiceId", id);
+
+            using var multi = _sqlHelper.QueryMultipleSP("USP_GetInvoiceById", param);
+            var invoice = multi.ReadSingleOrDefault<InvoiceModel>();
+
+            if (invoice == null)
+                return NotFound();
+
+            invoice.InvoiceItems = multi.Read<InvoiceItemModel>().ToList();
+
+            ViewBag.Units = _unitService.GetAllUnits();
+
+            return View("CreateOrEdit", invoice);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Edit(InvoiceModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                ViewBag.Units = _unitService.GetAllUnits();
+                return View("CreateOrEdit", model);
+            }
+
+            int? userId = HttpContext.Session.GetInt32("UserId");
+
+            var invoiceItemsXml = ConvertInvoiceItemsToXml(model.InvoiceItems);
+            var invoiceSummaryXml = ConvertInvoiceSummaryToXml(model);
+
+            var param = new DynamicParameters();
+            param.Add("@InvoiceId", model.InvoiceId);
+            param.Add("@InvoiceDate", model.InvoiceDate);
+            param.Add("@InvoiceSummaryXML", invoiceSummaryXml, DbType.Xml);
+            param.Add("@ModifiedBy", userId);
+            param.Add("@InvoiceDetailsXML", invoiceItemsXml, DbType.Xml);
+
+            _sqlHelper.ExecuteSP("USP_InsertOrUpdateInvoice", param);
+
+            TempData["SuccessMessage"] = "Invoice updated successfully.";
+            return RedirectToAction(nameof(InvoiceIndex));
+        }
+
+
+
+        [HttpGet]
+        public IActionResult GetAntiforgeryToken()
+        {
+            var tokens = _antiforgery.GetAndStoreTokens(HttpContext);
+            return Json(new { token = tokens.RequestToken });
+        }
+
+        [HttpGet]
+        public IActionResult SearchBuyer(string searchTerm)
+        {
+            if (string.IsNullOrWhiteSpace(searchTerm))
+                return Json(Enumerable.Empty<BuyerLookupModel>());
+
+            var parameters = new DynamicParameters();
+            parameters.Add("@SearchTerm", searchTerm);
+
+            var buyers = _sqlHelper.QuerySP<BuyerLookupModel>("USP_GetBuyerBySearchTerm", parameters).ToList();
+
+            return Json(buyers);
+        }
+        private string ConvertInvoiceSummaryToXml(InvoiceModel model)
+        {
+            var doc = new XDocument(
+                new XElement("InvoiceSummary",
+                    new XElement("BuyerDetails",
+                        new XElement("BuyerId", model.BuyerId),
+                        new XElement("BuyerName", model.BuyerName),
+                        new XElement("BuyerFullAddress", model.BuyerAddress),
+                        new XElement("BuyerMobileNumber", model.BuyerMobileNumber),
+                        new XElement("BuyerGSTNumber", model.BuyerGSTNumber),
+                        new XElement("PurchaseOrderNumber", model.PurchaseOrderNumber),
+                        new XElement("PurchaseOrderDate", model.PurchaseOrderDate?.ToString("yyyy-MM-dd"))
+                    ),
+                    new XElement("GSTDetails",
+                        new XElement("CGSTPercent", model.CGSTPercent ?? 0),
+                        new XElement("CGSTAmount", model.CGSTAmount),
+                        new XElement("SGSTPercent", model.SGSTPercent ?? 0),
+                        new XElement("SGSTAmount", model.SGSTAmount),
+                        new XElement("IGSTPercent", model.IGSTPercent ?? 0),
+                        new XElement("IGSTAmount", model.IGSTAmount)
+                    ),
+                    new XElement("Totals",
+                        new XElement("TotalAmount", model.TotalAmount),
+                        new XElement("FreightCharges", model.FreightCharges),
+                        new XElement("TaxableValue", model.TaxableValue),
+                        new XElement("CalculatedTotal", model.CalculatedTotal),
+                        new XElement("SquareOffAmount", model.SquareOffAmount),
+                        new XElement("GrandTotal", model.GrandTotal)
+                    )
+                )
+            );
+
+            return doc.ToString();
+        }
+
+        private string ConvertInvoiceItemsToXml(List<InvoiceItemModel> items)
+        {
+            var xmlDoc = new System.Xml.Linq.XDocument(
+                new System.Xml.Linq.XElement("InvoiceItems",
+                    items.Select(item =>
+                        new System.Xml.Linq.XElement("InvoiceItem",
+                            new System.Xml.Linq.XElement("SrNo", items.IndexOf(item) + 1),
+                            new System.Xml.Linq.XElement("GoodsDescription", item.GoodsDescription ?? ""),
+                            new System.Xml.Linq.XElement("Quantity", item.Quantity),
+                            new System.Xml.Linq.XElement("UnitID", item.UnitID),
+                            new System.Xml.Linq.XElement("UnitPrice", item.UnitPrice),
+                            new System.Xml.Linq.XElement("Amount", item.Quantity * item.UnitPrice)
+                        )
+                    )
+                )
+            );
+
+            return xmlDoc.ToString();
+        }
+
+
+    }
+}

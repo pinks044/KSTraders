@@ -1,0 +1,114 @@
+﻿/* Invoice.css */
+
+/* Form section styling */
+fieldset {
+    border: 2px solid #0d6efd !important;
+    border-radius: 10px !important;
+    background: #f8f9fa;
+    box-shadow: 0 2px 6px rgb(13 110 253 / 0.2);
+    padding: 1.5rem 2rem !important;
+}
+
+legend {
+    color: #0d6efd;
+    font-size: 1.3rem;
+    padding: 0 10px;
+    font-weight: 600;
+    width: auto !important;
+    margin-bottom: 1rem !important;
+}
+/* Input focus and styling */
+input.form-control, select.form-control {
+    border-radius: 0.5rem;
+    box-shadow: none;
+    border: 1.8px solid #ced4da;
+    transition: border-color 0.3s ease;
+}
+
+    input.form-control:focus, select.form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 8px rgba(13, 110, 253, 0.3);
+        outline: none;
+    }
+/* Table styling */
+#invoiceItemsTable {
+    border-radius: 0.75rem;
+    overflow: hidden;
+    border: 1.5px solid #0d6efd;
+    box-shadow: 0 3px 10px rgba(13, 110, 253, 0.1);
+}
+
+    #invoiceItemsTable thead {
+        background: linear-gradient(90deg, #0d6efd, #3b82f6);
+        color: white;
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    #invoiceItemsTable tbody tr:hover {
+        background-color: #e9f2ff;
+        transition: background-color 0.3s ease;
+    }
+
+    #invoiceItemsTable tfoot tr td {
+        font-size: 1rem;
+        padding: 0.5rem 1rem;
+    }
+
+        #invoiceItemsTable tfoot tr td input.form-control-sm {
+            border-radius: 0.375rem;
+            border: 1.5px solid #0d6efd;
+            transition: border-color 0.3s ease;
+        }
+
+            #invoiceItemsTable tfoot tr td input.form-control-sm:focus {
+                border-color: #0a58ca;
+                box-shadow: 0 0 6px rgba(10, 88, 202, 0.4);
+            }
+/* Action buttons */
+#saveInvoiceBtn {
+    background: linear-gradient(45deg, #198754, #2ecc71);
+    border: none;
+    box-shadow: 0 4px 12px rgba(46, 204, 113, 0.5);
+    transition: background 0.3s ease;
+}
+
+    #saveInvoiceBtn:hover {
+        background: linear-gradient(45deg, #146c43, #27ae60);
+        box-shadow: 0 6px 15px rgba(39, 174, 96, 0.7);
+    }
+
+#btnClear {
+    background: #6c757d;
+    border: none;
+    transition: background 0.3s ease;
+}
+
+    #btnClear:hover {
+        background: #5a6268;
+    }
+/* Buyer search result dropdown */
+#buyerSearchResults {
+    position: absolute;
+    top: 100%; /* just below the input */
+    left: 0;
+    width: 100%;
+    max-height: 250px; /* limits height, enables scrolling */
+    overflow-y: auto;
+    z-index: 2000; /* ensures dropdown is on top */
+    background-color: #fff; /* white background */
+    border: 1px solid #ccc; /* border */
+    border-top: none; /* remove top border for seamless connection */
+    border-radius: 0 0 6px 6px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+}
+/* Floating labels tweaks */
+.form-floating > input,
+.form-floating > select {
+    padding: 1.25rem 0.75rem 0.25rem 0.75rem;
+}
+
+.form-floating > label {
+    font-weight: 600;
+    color: #495057;
+}

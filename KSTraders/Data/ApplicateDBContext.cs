@@ -1,10 +1,12 @@
 ﻿using Dapper;
 using System.Data;
+using static Dapper.SqlMapper;
 
 public interface ISqlHelper
 {
     IEnumerable<T> QuerySP<T>(string spName, DynamicParameters parameters, IDbTransaction transaction = null);
     T QuerySingleOrDefault<T>(string spName, DynamicParameters parameters, IDbTransaction transaction = null);
+    GridReader QueryMultipleSP(string storedProcedureName, DynamicParameters parameters);
     int ExecuteSP(string spName, DynamicParameters parameters, IDbTransaction transaction = null);
 }
 
@@ -32,6 +34,10 @@ public class SqlHelper : ISqlHelper
             commandType: CommandType.StoredProcedure);
     }
 
+    public GridReader QueryMultipleSP(string storedProcedureName, DynamicParameters parameters)
+    {
+        return _db.QueryMultiple(storedProcedureName, parameters, commandType: CommandType.StoredProcedure);
+    }
 
     public int ExecuteSP(string spName, DynamicParameters parameters, IDbTransaction transaction = null)
     {
