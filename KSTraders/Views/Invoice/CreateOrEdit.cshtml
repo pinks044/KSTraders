@@ -17,7 +17,16 @@
 <form asp-action="@formAction" asp-controller="Invoice" method="post" id="invoiceForm" novalidate>
     @Html.AntiForgeryToken()
     <input type="hidden" asp-for="InvoiceId" />
-
+    <!-- Right: Add Button -->
+    <div class="d-flex justify-content-end mb-3">
+        <a asp-controller="Buyer"
+           asp-action="Create"
+           class="btn btn-success rounded-pill shadow-sm px-4 py-2 d-inline-flex align-items-center"
+           style="font-size: 0.95rem;">
+            <i class="bi bi-plus-circle me-2"></i>
+            Add Buyer
+        </a>
+    </div>
     <div class="mb-4">
         <label asp-for="InvoiceDate" class="form-label fw-semibold fs-5">Invoice Date</label>
         <input asp-for="InvoiceDate" type="date" class="form-control form-control-lg shadow-sm" autocomplete="off" />

@@ -19,13 +19,12 @@
                 $results.empty();
                 console.log("AJAX Result:", buyers); // ADD THIS
 
-
                 if (buyers.length === 0) {
                     $results.hide();
                     return;
                 }
 
-                buyers.forEach(buyer => {
+                buyers.slice(0, 10).forEach(buyer => {
                     const item = $(`
                         <a href="#" class="list-group-item list-group-item-action">
                             ${buyer.name} (${buyer.mobileNumber})

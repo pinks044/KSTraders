@@ -36,7 +36,16 @@ namespace KSTraders.Controllers
         }
         public IActionResult InvoiceIndex()
         {
-            return View();
+            var filter = new InvoiceFilterViewModel(); // no filter initially
+            filter.Invoice = GetFilteredInvoices(filter);
+            return View(filter); // pass to strongly typed view
+        }
+
+        [HttpGet]
+        public IActionResult Index(InvoiceFilterViewModel filter)
+        {
+            filter.Invoice = GetFilteredInvoices(filter);
+            return View("InvoiceIndex", filter);
         }
 
         [HttpGet]
@@ -234,6 +243,35 @@ namespace KSTraders.Controllers
             return xmlDoc.ToString();
         }
 
+        [HttpGet]
+        private List<InvoiceGridModel> GetFilteredInvoices(InvoiceFilterViewModel filter)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add("@InvoiceFromDate", filter.InvoiceFromDate?.Date);
+            parameters.Add("@InvoiceToDate", filter.InvoiceToDate?.Date);
+            parameters.Add("@BuyerName", string.IsNullOrWhiteSpace(filter.BuyerName) ? null : filter.BuyerName.Trim());
+            parameters.Add("@BuyerGSTNumber", string.IsNullOrWhiteSpace(filter.BuyerGSTNumber) ? null : filter.BuyerGSTNumber.Trim());
+            parameters.Add("@PONumber", string.IsNullOrWhiteSpace(filter.PONumber) ? null : filter.PONumber.Trim());
+            parameters.Add("@POFromDate", filter.POFromDate?.Date);
+            parameters.Add("@POToDate", filter.POToDate?.Date);
+            parameters.Add("@IsActive", filter.IsActive); // <-- Add this line
+            return _sqlHelper.QuerySP<InvoiceGridModel>("usp_InvoiceMaster_GetFiltered", parameters).ToList();
+        }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult ToggleActive(int id, bool isActive)
+        {
+            int? userId = HttpContext.Session.GetInt32("UserId");
+
+            var param = new DynamicParameters();
+            param.Add("@InvoiceID", id);
+            param.Add("@IsActive", !isActive); // Toggle the status
+            param.Add("@ModifiedBy", userId);
+
+            _sqlHelper.ExecuteSP("USP_ActiveInActiveInvoice", param);
+
+            return RedirectToAction(nameof(InvoiceIndex));
+        }
     }
 }
