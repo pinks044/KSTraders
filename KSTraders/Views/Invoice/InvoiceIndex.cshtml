@@ -1,7 +1,10 @@
 ﻿@model KSTraders.Models.Invoice.InvoiceFilterViewModel
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery antiforgery
 
 @{
     ViewData["Title"] = "Invoices";
+    var token = antiforgery.GetAndStoreTokens(Context).RequestToken;
+
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -85,10 +88,10 @@
 </form>
 @if (Model.Invoice != null && Model.Invoice.Any())
 {
-    <table class="table table-hover table-bordered align-middle">
+    <table class="table table-hover table-bordered table-striped align-middle">
         <thead class="table-light">
             <tr>
-                <th style="width: 120px;">Actions</th>
+                <th style="width: 110px;">Actions</th>
                 <th>Invoice No</th>
                 <th>Invoice Date</th>
                 <th>Buyer Name</th>
@@ -103,20 +106,22 @@
             {
                 <tr>
                     <td>
-                        <a class="btn btn-sm btn-outline-primary me-1" title="Edit" asp-action="Edit" asp-route-id="@invoice.InvoiceID">
-                            <i class="bi bi-pencil-square"></i>
-                        </a>
-                        <a class="btn btn-sm btn-outline-secondary me-1" title="View" asp-action="Details" asp-route-id="@invoice.InvoiceID">
-                            <i class="bi bi-eye"></i>
-                        </a>
-                        <form asp-action="ToggleActive" method="post" class="d-inline">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="id" value="@invoice.InvoiceID" />
-                            <input type="hidden" name="isActive" value="@invoice.IsActive" />
-                            <button type="submit" class="btn btn-sm @(invoice.IsActive ? "btn-success" : "btn-danger")" title="@(invoice.IsActive ? "Deactivate" : "Activate")">
+                        <div class="d-flex gap-1 justify-content-center">
+                            <a class="btn btn-outline-primary btn-sm" title="Edit" asp-action="Edit" asp-route-id="@invoice.InvoiceID">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                            <a class="btn btn-outline-secondary btn-sm" title="View" asp-action="Details" asp-route-id="@invoice.InvoiceID">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <button type="button"
+                                    class="btn btn-sm toggle-active-btn @(invoice.IsActive ? "btn-success" : "btn-danger")"
+                                    data-id="@invoice.InvoiceID"
+                                    data-active="@invoice.IsActive.ToString().ToLower()"
+                                    data-token="@token"
+                                    title="@(invoice.IsActive ? "Deactivate" : "Activate")">
                                 <i class="bi @(invoice.IsActive ? "bi-check-circle" : "bi-x-circle")"></i>
                             </button>
-                        </form>
+                        </div>
                     </td>
                     <td>@invoice.InvoiceID</td>
                     <td>@invoice.InvoiceDate.ToString("dd-MMM-yyyy")</td>
@@ -129,8 +134,12 @@
             }
         </tbody>
     </table>
+
 }
 else
 {
     <div class="alert alert-warning">No invoices found.</div>
+}
+@section Scripts {
+    <script src="~/js/InvoiceGrid.js"></script>
 }

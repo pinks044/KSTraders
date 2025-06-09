@@ -259,9 +259,12 @@ namespace KSTraders.Controllers
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
+        //[ValidateAntiForgeryToken]
         public IActionResult ToggleActive(int id, bool isActive)
         {
+            Console.WriteLine("Toggle called"); // For Console Apps
+            _logger.LogInformation($"Toggle called: ID={id}, IsActive={isActive}");
+
             int? userId = HttpContext.Session.GetInt32("UserId");
 
             var param = new DynamicParameters();
@@ -271,7 +274,13 @@ namespace KSTraders.Controllers
 
             _sqlHelper.ExecuteSP("USP_ActiveInActiveInvoice", param);
 
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            {
+                return Json(new { success = true, newStatus = !isActive });
+            }
+
             return RedirectToAction(nameof(InvoiceIndex));
         }
+
     }
 }

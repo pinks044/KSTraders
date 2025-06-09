@@ -112,3 +112,20 @@ input.form-control, select.form-control {
     font-weight: 600;
     color: #495057;
 }
+table.table td, table.table th {
+    padding: 0.35rem 0.5rem; /* smaller padding */
+    vertical-align: middle;
+}
+
+    table.table td > div.d-flex {
+        gap: 0.25rem; /* smaller gaps between buttons */
+    }
+
+.btn-sm i {
+    font-size: 1rem; /* standard icon size */
+}
+
+/* Optional: cursor pointer on toggle button */
+.toggle-active-btn {
+    cursor: pointer;
+}
