@@ -14,6 +14,8 @@ using System.Data;
 using System.Linq;
 using System.Xml.Linq;
 using Microsoft.Extensions.Logging;
+using KSTraders.Services.Pdf;
+
 
 
 namespace KSTraders.Controllers
@@ -25,14 +27,17 @@ namespace KSTraders.Controllers
         private readonly IAntiforgery _antiforgery;
         private readonly IUnitService _unitService;
         private readonly ILogger<InvoiceController> _logger;
+        private readonly IPdfService _pdfService;
 
 
-        public InvoiceController(ILogger<InvoiceController> logger,IUnitService unitService,ISqlHelper sqlHelper,IAntiforgery antiforgery)
+
+        public InvoiceController(ILogger<InvoiceController> logger,IUnitService unitService,ISqlHelper sqlHelper,IAntiforgery antiforgery, IPdfService pdfService)
         {
             _logger = logger;
             _unitService = unitService;
             _sqlHelper = sqlHelper;
             _antiforgery = antiforgery;
+            _pdfService = pdfService;
         }
         public IActionResult InvoiceIndex()
         {
@@ -282,5 +287,47 @@ namespace KSTraders.Controllers
             return RedirectToAction(nameof(InvoiceIndex));
         }
 
+        [HttpGet]
+        public IActionResult DownloadPdf(int id)
+        {
+
+            var param = new DynamicParameters();
+            param.Add("@InvoiceId", id);
+
+            using var multi = _sqlHelper.QueryMultipleSP("USP_GetInvoiceById", param);
+            var invoice = multi.ReadSingleOrDefault<InvoiceModel>();
+
+            if (invoice == null)
+                return NotFound();
+
+            invoice.InvoiceItems = multi.Read<InvoiceItemModel>().ToList();
+
+            // Get unit list once
+            var unitList = _unitService.GetAllUnits();
+
+            // Map UnitName for each item based on UnitId
+            foreach (var item in invoice.InvoiceItems)
+            {
+                item.UnitName = unitList.FirstOrDefault(u => u.UnitID == item.UnitId)?.Unit;
+            }
+
+
+            var pdfBytes = _pdfService.GenerateInvoicePdf(invoice);
+            return File(pdfBytes, "application/pdf", $"Invoice_{id}.pdf");
+        }
+
+        private InvoiceModel GetInvoiceByIdFromDb(int id)
+        {
+            var param = new DynamicParameters();
+            param.Add("@InvoiceId", id);
+
+            using var multi = _sqlHelper.QueryMultipleSP("USP_GetInvoiceById", param);
+            var invoice = multi.ReadSingleOrDefault<InvoiceModel>();
+
+            if (invoice != null)
+                invoice.InvoiceItems = multi.Read<InvoiceItemModel>().ToList();
+
+            return invoice;
+        }
     }
 }

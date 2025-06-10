@@ -110,8 +110,8 @@
                             <a class="btn btn-outline-primary btn-sm" title="Edit" asp-action="Edit" asp-route-id="@invoice.InvoiceID">
                                 <i class="bi bi-pencil-square"></i>
                             </a>
-                            <a class="btn btn-outline-secondary btn-sm" title="View" asp-action="Details" asp-route-id="@invoice.InvoiceID">
-                                <i class="bi bi-eye"></i>
+                            <a class="btn btn-outline-secondary btn-sm" title="View PDF" asp-action="DownloadPdf" asp-route-id="@invoice.InvoiceID" target="_blank">
+                                <i class="bi bi-file-earmark-pdf"></i> <!-- PDF icon -->
                             </a>
                             <button type="button"
                                     class="btn btn-sm toggle-active-btn @(invoice.IsActive ? "btn-success" : "btn-danger")"

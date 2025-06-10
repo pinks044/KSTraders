@@ -29,5 +29,8 @@ namespace KSTraders.Models.Invoice
         public int CreatedBy { get; set; }
         public DateTime CreatedOn { get; set; }
 
+
+        public int UnitId { get; set; }   // This is needed for mapping unit
+        public string? UnitName { get; set; } // To store readable unit name for PDF
     }
 }

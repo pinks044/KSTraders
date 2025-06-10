@@ -2,7 +2,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.Data.SqlClient;
+using QuestPDF.Infrastructure;
 using System.Data;
+using QuestPDF.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +29,7 @@ builder.Services.AddScoped<ISqlHelper, SqlHelper>();
 
 // Register UnitService here BEFORE builder.Build()
 builder.Services.AddScoped<IUnitService, UnitService>();
+builder.Services.AddScoped<IPdfService, PdfService>();
 
 builder.Services.AddDistributedMemoryCache();
 
@@ -55,6 +58,9 @@ builder.Services.AddAuthentication(options =>
     options.Cookie.IsEssential = true;
     options.Cookie.HttpOnly = true;
 });
+
+// Set license type for QuestPDF (Community License)
+QuestPDF.Settings.License = LicenseType.Community;
 
 var app = builder.Build();
 
