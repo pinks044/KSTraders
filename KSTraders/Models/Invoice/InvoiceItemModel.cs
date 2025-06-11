@@ -15,8 +15,6 @@ namespace KSTraders.Models.Invoice
         [Required]
         public int Quantity { get; set; }
 
-        [Required(ErrorMessage = "UnitID is required.")]
-        public int? UnitID { get; set; }
 
         [Required]
         [Display(Name = "Per Unit Price")]
@@ -30,7 +28,7 @@ namespace KSTraders.Models.Invoice
         public DateTime CreatedOn { get; set; }
 
 
-        public int UnitId { get; set; }   // This is needed for mapping unit
+        public int? UnitId { get; set; }   // This is needed for mapping unit
         public string? UnitName { get; set; } // To store readable unit name for PDF
     }
 }

@@ -37,7 +37,8 @@ namespace KSTraders.Models.Invoice
 
         [Display(Name = "PO Date")]
         public DateTime? PurchaseOrderDate { get; set; }
-
+        
+        [DefaultValue(0)]
         public decimal FreightCharges { get; set; }
 
         [Display(Name = "CGST %")]

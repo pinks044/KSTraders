@@ -138,7 +138,17 @@ namespace KSTraders.Controllers
 
             invoice.InvoiceItems = multi.Read<InvoiceItemModel>().ToList();
 
-            ViewBag.Units = _unitService.GetAllUnits();
+            var unitList = _unitService.GetAllUnits();
+            invoice.UnitList = unitList; 
+
+            foreach (var item in invoice.InvoiceItems)
+            {
+                if (item.UnitId.HasValue)
+                {
+                    item.UnitName = unitList.FirstOrDefault(u => u.UnitID == item.UnitId.Value)?.Unit;
+                }
+            }
+
 
             return View("CreateOrEdit", invoice);
         }
@@ -237,7 +247,7 @@ namespace KSTraders.Controllers
                             new System.Xml.Linq.XElement("SrNo", items.IndexOf(item) + 1),
                             new System.Xml.Linq.XElement("GoodsDescription", item.GoodsDescription ?? ""),
                             new System.Xml.Linq.XElement("Quantity", item.Quantity),
-                            new System.Xml.Linq.XElement("UnitID", item.UnitID),
+                            new System.Xml.Linq.XElement("UnitID", item.UnitId),
                             new System.Xml.Linq.XElement("UnitPrice", item.UnitPrice),
                             new System.Xml.Linq.XElement("Amount", item.Quantity * item.UnitPrice)
                         )

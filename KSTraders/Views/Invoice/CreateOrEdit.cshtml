@@ -1,14 +1,14 @@
 ﻿@model KSTraders.Models.Invoice.InvoiceModel
-
+@using Newtonsoft.Json
 @{
     ViewData["Title"] = Model.InvoiceId == 0 ? "Create Invoice" : "Edit Invoice";
     string formAction = Model.InvoiceId == 0 ? "Create" : "Edit";
     var unitListJson = System.Text.Json.JsonSerializer.Serialize(Model.UnitList);
 }
 
-@using Newtonsoft.Json
 
 <input type="hidden" id="unitOptionsJson" value='@Html.Raw(JsonConvert.SerializeObject(Model.UnitList))' />
+<input type="hidden" id="modelJson" value='@Html.Raw(JsonConvert.SerializeObject(Model))' />
 
 <h2 class="mb-4 text-primary fw-bold border-bottom pb-2">@ViewData["Title"]</h2>
 

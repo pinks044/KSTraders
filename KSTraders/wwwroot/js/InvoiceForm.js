@@ -1,92 +1,100 @@
-﻿// Declare unitOptions globally so all functions can access it
-let unitOptions = [];
+﻿// Load unit options and model from hidden fields
+const unitOptions = JSON.parse($('#unitOptionsJson').val());
+const model = JSON.parse($('#modelJson').val());
 
 $(function () {
-    // Parse unitOptions JSON once on page load
-    const rawJsonElem = $("#unitOptionsJson");
-    const rawJson = rawJsonElem.length ? rawJsonElem.val() : null;
+    console.log("Loaded unit options:", unitOptions);
+    console.log("Loaded model:", model);
 
-    if (rawJson) {
-        try {
-            unitOptions = JSON.parse(rawJson) || [];
-            console.log("Parsed unit options:", unitOptions); // DEBUG
-        } catch (e) {
-            console.error("Invalid JSON in #unitOptionsJson", e);
+    if (model && model.InvoiceId > 0) {
+        // Edit Mode
+        console.log("Edit Mode: Loading existing items...");
+        if (model.InvoiceItems && model.InvoiceItems.length > 0) {
+            loadExistingInvoiceItems(model.InvoiceItems);
+        } else {
+            addInvoiceItemRow();
         }
-    }
-
-    // Initialize invoice items table
-    if ($("#invoiceItemsTable tbody tr").length === 0) {
-        addInvoiceItemRow();
     } else {
-        reindexInvoiceItemRows();
-        recalcTotals();
+        // Create Mode
+        console.log("Create Mode: Adding one empty row...");
+        addInvoiceItemRow();
     }
 });
 
-// Build the Unit select dropdown HTML
+// Build Unit Select Dropdown for each row
 function buildUnitSelect(index, selectedValue) {
-    console.log("Building select for index:", index, "with selectedValue:", selectedValue);
     let options = '<option value="">-- Select Unit --</option>';
     unitOptions.forEach(u => {
-        const selected = (selectedValue != null && u.UnitID == selectedValue) ? ' selected' : '';
+        const selected = (selectedValue != null && u.UnitID === selectedValue) ? ' selected' : '';
         options += `<option value="${u.UnitID}"${selected}>${u.Unit}</option>`;
     });
-    return `<select name="InvoiceItems[${index}].UnitID" class="form-select unit-select">${options}</select>`;
+    return `<select name="InvoiceItems[${index}].UnitId" class="form-select unit-select">${options}</select>`;
 }
 
-// Create a new invoice item row HTML
-function createInvoiceItemRow(index, selectedUnitId = "") {
-    return `
-        <tr>
-            <td class="sr-no text-center">${index + 1}</td>
-            <td><input name="InvoiceItems[${index}].GoodsDescription" class="form-control" /></td>
-            <td><input name="InvoiceItems[${index}].Quantity" type="number" min="1" class="form-control qty-input" /></td>
-            <td>${buildUnitSelect(index, selectedUnitId)}</td>
-            <td><input name="InvoiceItems[${index}].UnitPrice" type="number" min="0" step="0.01" class="form-control price-input" /></td>
-            <td><input type="text" readonly class="form-control amount-field" /></td>
-            <td class="text-center align-middle" style="white-space: nowrap;">
-                <button type="button" class="btn btn-sm btn-outline-success add-item-btn" title="Add Row Below" style="padding: 0.25rem 0.5rem;">
-                    <i class="bi bi-plus-circle"></i>
-                </button>
-                <button type="button" class="btn btn-sm btn-danger remove-item-btn" title="Remove Row">
-                    &times;
-                </button>
-            </td>
-        </tr>`;
+function getEmptyInvoiceItem() {
+    return {
+        GoodsDescription: '',
+        Quantity: '',
+        UnitId: '',
+        UnitPrice: ''
+    };
 }
 
-// Add a new row at the end of the invoice items table
 function addInvoiceItemRow() {
     const index = $("#invoiceItemsTable tbody tr").length;
-    const row = createInvoiceItemRow(index);
-    $("#invoiceItemsTable tbody").append(row);
+    const newItem = getEmptyInvoiceItem();
+    const rowHtml = createInvoiceItemRow(index, newItem);
+    $('#invoiceItemsTable tbody').append(rowHtml);
+    reindexInvoiceItemRows();
+}
+
+function loadExistingInvoiceItems(items) {
+    $("#invoiceItemsTable tbody").empty();
+    items.forEach(function (item, index) {
+        const row = createInvoiceItemRow(index, item);
+        $("#invoiceItemsTable tbody").append(row);
+    });
     reindexInvoiceItemRows();
     recalcTotals();
 }
 
-// Reindex input name attributes and serial numbers
+function createInvoiceItemRow(index, item) {
+    return `
+        <tr>
+            <td class="sr-no text-center">${index + 1}</td>
+            <td><input name="InvoiceItems[${index}].GoodsDescription" class="form-control" value="${item.GoodsDescription || ''}" /></td>
+            <td><input name="InvoiceItems[${index}].Quantity" type="number" min="1" class="form-control qty-input" value="${item.Quantity}" /></td>
+            <td>${buildUnitSelect(index, item.UnitId)}</td>
+            <td><input name="InvoiceItems[${index}].UnitPrice" type="number" min="0" step="0.01" class="form-control price-input" value="${item.UnitPrice}" /></td>
+            <td><input type="text" readonly class="form-control amount-field" value="${((item.Quantity || 0) * (item.UnitPrice || 0)).toFixed(2)}" /></td>
+            <td class="text-center align-middle">
+                <button type="button" class="btn btn-sm btn-outline-success add-item-btn"><i class="bi bi-plus-circle"></i></button>
+                <button type="button" class="btn btn-sm btn-danger remove-item-btn">&times;</button>
+            </td>
+        </tr>
+    `;
+}
+
 function reindexInvoiceItemRows() {
-    $('#invoiceItemsTable tbody tr').each(function (i, row) {
-        $(row).find('td.sr-no').text(i + 1);
-        $(row).find('input, select').each(function () {
-            const name = $(this).attr('name');
+    $("#invoiceItemsTable tbody tr").each(function (index, tr) {
+        $(tr).find("input, select").each(function () {
+            const name = $(this).attr("name");
             if (name) {
-                const updatedName = name.replace(/\[\d+\]/, `[${i}]`);
-                $(this).attr('name', updatedName);
+                const newName = name.replace(/\[\d+\]/, `[${index}]`);
+                $(this).attr("name", newName);
             }
         });
+        $(tr).find(".sr-no").text(index + 1);
     });
 }
 
-// Recalculate totals and update display
 function recalcTotals() {
     let totalAmount = 0;
     $("#invoiceItemsTable tbody tr").each(function () {
         const qty = parseFloat($(this).find(".qty-input").val()) || 0;
         const price = parseFloat($(this).find(".price-input").val()) || 0;
         const amount = qty * price;
-        $(this).find(".amount-field").val(amount ? amount.toFixed(2) : "");
+        $(this).find(".amount-field").val(amount.toFixed(2));
         totalAmount += amount;
     });
 
@@ -112,21 +120,14 @@ function recalcTotals() {
     $("#freightChargesDisplay").text(freight.toFixed(2));
 }
 
-// Event: Add new row on page-level "Add Item" button click
-$("#addItemBtn").on("click", function () {
-    addInvoiceItemRow();
-});
-
-// Event: Add new row below current on row-level add button click
 $(document).on("click", ".add-item-btn", function () {
-    const $current = $(this).closest("tr");
-    const index = $current.index() + 1;
-    $current.after(createInvoiceItemRow(index));
+    const index = $("#invoiceItemsTable tbody tr").length;
+    const newItem = getEmptyInvoiceItem();
+    $(this).closest("tr").after(createInvoiceItemRow(index, newItem));
     reindexInvoiceItemRows();
     recalcTotals();
 });
 
-// Event: Remove row on row-level remove button click with confirmation
 $(document).on("click", ".remove-item-btn", function () {
     if (confirm("Are you sure you want to remove this item?")) {
         $(this).closest("tr").remove();
@@ -135,7 +136,6 @@ $(document).on("click", ".remove-item-btn", function () {
     }
 });
 
-// Event: Add new row on Enter key press in UnitPrice field (only if last row)
 $(document).on("keydown", ".price-input", function (e) {
     if (e.key === "Enter") {
         e.preventDefault();
@@ -146,36 +146,23 @@ $(document).on("keydown", ".price-input", function (e) {
     }
 });
 
-// Event: Recalculate totals on qty, price, freight, and tax input changes
 $(document).on("input", ".qty-input, .price-input", recalcTotals);
 $("#freightChargesInput, #cgstPercentInput, #sgstPercentInput, #igstPercentInput").on("input", recalcTotals);
 
-// Handle form submission triggered by saveInvoiceBtn click
 $(document).ready(function () {
     $('#saveInvoiceBtn').on('click', function (e) {
-        e.preventDefault(); // Prevent default form submit
-
+        e.preventDefault();
         let $form = $('#invoiceForm');
+        if (!$form.valid()) return;
 
-        if (!$form.valid()) {
-            return; // If validation fails, stop here
-        }
-
-        // Remove empty invoice item rows
         $('#invoiceItemsTable tbody tr').each(function () {
-            const description = $(this).find("input[name*='GoodsDescription']").val()?.trim();
-            const quantity = $(this).find("input[name*='Quantity']").val()?.trim();
-            const unitPrice = $(this).find("input[name*='UnitPrice']").val()?.trim();
-
-            if (!description && !quantity && !unitPrice) {
-                $(this).remove();
-            }
+            const desc = $(this).find("input[name*='GoodsDescription']").val()?.trim();
+            const qty = $(this).find("input[name*='Quantity']").val()?.trim();
+            const price = $(this).find("input[name*='UnitPrice']").val()?.trim();
+            if (!desc && !qty && !price) $(this).remove();
         });
 
-        // Disable button to avoid multiple submits
         $(this).prop('disabled', true).text('Submitting...');
-
-        // Submit the form
         $form.submit();
     });
 });
