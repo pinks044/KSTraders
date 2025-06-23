@@ -5,16 +5,9 @@ using KSTraders.Models.Invoice;
 using KSTraders.Services;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
 using System.Data;
-using System.Linq;
 using System.Xml.Linq;
-using Microsoft.Extensions.Logging;
-using KSTraders.Services.Pdf;
 
 
 
@@ -29,8 +22,6 @@ namespace KSTraders.Controllers
         private readonly ILogger<InvoiceController> _logger;
         private readonly IPdfService _pdfService;
 
-
-
         public InvoiceController(ILogger<InvoiceController> logger,IUnitService unitService,ISqlHelper sqlHelper,IAntiforgery antiforgery, IPdfService pdfService)
         {
             _logger = logger;
@@ -39,18 +30,37 @@ namespace KSTraders.Controllers
             _antiforgery = antiforgery;
             _pdfService = pdfService;
         }
-        public IActionResult InvoiceIndex()
-        {
-            var filter = new InvoiceFilterViewModel(); // no filter initially
-            filter.Invoice = GetFilteredInvoices(filter);
-            return View(filter); // pass to strongly typed view
-        }
-
         [HttpGet]
         public IActionResult Index(InvoiceFilterViewModel filter)
         {
+            // Set default IsActive only if not provided (first load)
+            filter.IsActive ??= true;
+
             filter.Invoice = GetFilteredInvoices(filter);
             return View("InvoiceIndex", filter);
+        }
+
+        [HttpGet]
+        public IActionResult FilterInvoice(InvoiceFilterViewModel filter)
+        {
+            var invoiceList = GetFilteredInvoices(filter);
+            return PartialView("_InvoiceGridPartial", invoiceList);
+        }
+
+
+        [HttpGet]
+        private List<InvoiceGridModel> GetFilteredInvoices(InvoiceFilterViewModel filter)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add("@InvoiceFromDate", filter.InvoiceFromDate?.Date);
+            parameters.Add("@InvoiceToDate", filter.InvoiceToDate?.Date);
+            parameters.Add("@BuyerName", string.IsNullOrWhiteSpace(filter.BuyerName) ? null : filter.BuyerName.Trim());
+            parameters.Add("@BuyerGSTNumber", string.IsNullOrWhiteSpace(filter.BuyerGSTNumber) ? null : filter.BuyerGSTNumber.Trim());
+            parameters.Add("@PONumber", string.IsNullOrWhiteSpace(filter.PONumber) ? null : filter.PONumber.Trim());
+            parameters.Add("@POFromDate", filter.POFromDate?.Date);
+            parameters.Add("@POToDate", filter.POToDate?.Date);
+            parameters.Add("@IsActive", filter.IsActive); 
+            return _sqlHelper.QuerySP<InvoiceGridModel>("usp_InvoiceMaster_GetFiltered", parameters).ToList();
         }
 
         [HttpGet]
@@ -107,7 +117,7 @@ namespace KSTraders.Controllers
                 _sqlHelper.ExecuteSP("USP_InsertOrUpdateInvoice", param);
 
                 TempData["SuccessMessage"] = "Invoice saved successfully.";
-                return RedirectToAction(nameof(InvoiceIndex));
+                return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)
             {
@@ -178,10 +188,8 @@ namespace KSTraders.Controllers
             _sqlHelper.ExecuteSP("USP_InsertOrUpdateInvoice", param);
 
             TempData["SuccessMessage"] = "Invoice updated successfully.";
-            return RedirectToAction(nameof(InvoiceIndex));
+            return RedirectToAction(nameof(Index));
         }
-
-
 
         [HttpGet]
         public IActionResult GetAntiforgeryToken()
@@ -258,26 +266,9 @@ namespace KSTraders.Controllers
             return xmlDoc.ToString();
         }
 
-        [HttpGet]
-        private List<InvoiceGridModel> GetFilteredInvoices(InvoiceFilterViewModel filter)
-        {
-            var parameters = new DynamicParameters();
-            parameters.Add("@InvoiceFromDate", filter.InvoiceFromDate?.Date);
-            parameters.Add("@InvoiceToDate", filter.InvoiceToDate?.Date);
-            parameters.Add("@BuyerName", string.IsNullOrWhiteSpace(filter.BuyerName) ? null : filter.BuyerName.Trim());
-            parameters.Add("@BuyerGSTNumber", string.IsNullOrWhiteSpace(filter.BuyerGSTNumber) ? null : filter.BuyerGSTNumber.Trim());
-            parameters.Add("@PONumber", string.IsNullOrWhiteSpace(filter.PONumber) ? null : filter.PONumber.Trim());
-            parameters.Add("@POFromDate", filter.POFromDate?.Date);
-            parameters.Add("@POToDate", filter.POToDate?.Date);
-            parameters.Add("@IsActive", filter.IsActive); // <-- Add this line
-            return _sqlHelper.QuerySP<InvoiceGridModel>("usp_InvoiceMaster_GetFiltered", parameters).ToList();
-        }
-
         [HttpPost]
-        //[ValidateAntiForgeryToken]
         public IActionResult ToggleActive(int id, bool isActive)
         {
-            Console.WriteLine("Toggle called"); // For Console Apps
             _logger.LogInformation($"Toggle called: ID={id}, IsActive={isActive}");
 
             int? userId = HttpContext.Session.GetInt32("UserId");
@@ -294,7 +285,7 @@ namespace KSTraders.Controllers
                 return Json(new { success = true, newStatus = !isActive });
             }
 
-            return RedirectToAction(nameof(InvoiceIndex));
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpGet]

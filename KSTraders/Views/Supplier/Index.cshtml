@@ -1,0 +1,63 @@
+﻿@model IEnumerable<KSTraders.Models.Supplier.SupplierModel>
+
+@{
+    ViewData["Title"] = "Supplier List";
+}
+
+<section class="pt-4 px-3 px-md-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+        <h2 class="fw-bold text-primary">Supplier Details</h2>
+        <a asp-action="CreateOrEdit" class="btn btn-primary fw-semibold">
+            <i class="bi bi-person-plus-fill me-1"></i> Add Supplier
+        </a>
+    </div>
+
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-primary text-white fw-semibold">Filter Data</div>
+        <div class="card-body">
+            <form id="filterForm" class="row g-3">
+                <div class="col-md-2">
+                    <label class="form-label">Supplier Name</label>
+                    <input type="text" name="SupplierName" class="form-control" placeholder="Supplier Name" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Phone Number</label>
+                    <input type="text" name="PhoneNumber" class="form-control" placeholder="Phone Number" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="Email" class="form-control" placeholder="Email" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">City</label>
+                    <input type="text" name="City" class="form-control" placeholder="City" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Status</label>
+                    <select name="IsActive" class="form-select">
+                        <option value="">-- All --</option>
+                        <option value="true" selected>Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+                </div>
+                <div class="col-12 d-flex justify-content-between mt-3">
+                    <div>
+                        <button type="button" id="searchBtn" class="btn btn-primary me-2">Search</button>
+                        <button type="button" id="clearBtn" class="btn btn-secondary">Clear</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Grid placeholder -->
+    <div id="supplierGrid">
+        @{
+            await Html.RenderPartialAsync("_SupplierGridPartial", Model);
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/supplier.js"></script>
+}

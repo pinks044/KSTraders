@@ -6,12 +6,9 @@
     <meta charset="utf-8" />
     <title>@ViewData["Title"] - KS Traders</title>
 
-    <!-- Bootstrap & Icons -->
+    <!-- Bootstrap 5.3.2 & Icons (latest) -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
-
-    <!-- Toastr -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
 
     <!-- Site CSS -->
     <link rel="stylesheet" href="~/css/site.css" />
@@ -34,45 +31,79 @@
 
                         <!-- Smart Search -->
                         <div class="px-3 mb-3">
-                            <input type="text" class="form-control form-control-sm" placeholder="🔍 Search..."
-                                   onkeyup="filterSidebar(this.value)" />
+                            <input type="text" class="form-control" placeholder="🔍 Search..." onkeyup="filterSidebar(this.value)" />
+
                         </div>
 
                         <ul class="nav flex-column px-2" id="sidebarMenu">
+                            <!-- Dashboard -->
                             <li class="nav-item">
-                                <a class="nav-link d-flex align-items-center gap-2 @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")"
-                                   asp-controller="Home" asp-action="Index">
+                                <a class="nav-link d-flex align-items-center gap-2 @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">
                                     🏠 <span>Dashboard</span>
                                 </a>
                             </li>
+
+                            <!-- Purchase Category -->
                             <li class="nav-item">
-                                <a class="nav-link d-flex align-items-center gap-2 @(ViewContext.RouteData.Values["controller"]?.ToString() == "PurchaseOrder" ? "active" : "")"
-                                   asp-controller="PurchaseOrder" asp-action="Index">
-                                    📦 <span>Purchase Orders</span>
+                                <a class="nav-link fw-bold text-secondary d-flex justify-content-between align-items-center" data-bs-toggle="collapse" href="#purchaseSubmenu" role="button" aria-expanded="false" aria-controls="purchaseSubmenu">
+                                    🛒 Purchase <i class="bi bi-chevron-down"></i>
                                 </a>
+                                <ul class="collapse list-unstyled ms-3" id="purchaseSubmenu">
+                                    <li>
+                                        <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Supplier" ? "active" : "")" asp-controller="Supplier" asp-action="Index">
+                                            🏭 Suppliers
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Purchase" ? "active" : "")" asp-controller="Purchase" asp-action="Create">
+                                            ➕ New Purchase
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "PurchaseOrder" ? "active" : "")" asp-controller="PurchaseOrder" asp-action="Index">
+                                            📥 Purchase Orders
+                                        </a>
+                                    </li>
+                                </ul>
                             </li>
+
+                            <!-- Sales Category -->
                             <li class="nav-item">
-                                <a class="nav-link d-flex align-items-center gap-2 @(ViewContext.RouteData.Values["controller"]?.ToString() == "User" ? "active" : "")"
-                                   asp-controller="User" asp-action="Index">
-                                    👥 <span>Users</span>
+                                <a class="nav-link fw-bold text-secondary d-flex justify-content-between align-items-center" data-bs-toggle="collapse" href="#salesSubmenu" role="button" aria-expanded="false" aria-controls="salesSubmenu">
+                                    💰 Sales <i class="bi bi-chevron-down"></i>
                                 </a>
+                                <ul class="collapse list-unstyled ms-3" id="salesSubmenu">
+                                    <li>
+                                        <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Buyer" ? "active" : "")" asp-controller="Buyer" asp-action="BuyerIndex">
+                                            🧍 Buyers
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Invoice" ? "active" : "")" asp-controller="Invoice" asp-action="Index">
+                                            🧾 Invoices
+                                        </a>
+                                    </li>
+                                </ul>
                             </li>
-                            <li class="nav-item @(ViewContext.RouteData.Values["controller"]?.ToString() == "Invoice" ? "active" : "")">
-                                <a class="nav-link d-flex align-items-center gap-2"
-                                   asp-controller="Invoice" asp-action="InvoiceIndex">
-                                    🧾 <span>Invoices</span>
-                                </a>
-                            </li>
+
+                            <!-- User Category -->
                             <li class="nav-item">
-                                <a class="nav-link d-flex align-items-center gap-2 @(ViewContext.RouteData.Values["controller"]?.ToString() == "Buyer" ? "active" : "")"
-                                   asp-controller="Buyer" asp-action="BuyerIndex">
-                                    🧍 <span>Buyers</span>
+                                <a class="nav-link fw-bold text-secondary d-flex justify-content-between align-items-center" data-bs-toggle="collapse" href="#userSubmenu" role="button" aria-expanded="false" aria-controls="userSubmenu">
+                                    🏢 Users <i class="bi bi-chevron-down"></i>
                                 </a>
+                                <ul class="collapse list-unstyled ms-3" id="userSubmenu">
+                                    <li>
+                                        <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "User" ? "active" : "")" asp-controller="User" asp-action="Index">
+                                            👥 Users
+                                        </a>
+                                    </li>
+                                </ul>
                             </li>
+
+                            <!-- Logout -->
                             <li class="nav-item mt-auto">
-                                <a class="nav-link text-danger d-flex align-items-center gap-2"
-                                   asp-controller="Account" asp-action="Logout">
-                                    🚪 <span>Logout</span>
+                                <a class="nav-link text-danger d-flex align-items-center gap-2" asp-controller="Account" asp-action="Logout">
+                                    🚪 Logout
                                 </a>
                             </li>
                         </ul>
@@ -82,7 +113,6 @@
 
             <!-- Main Content -->
             <main class="@(isLoggedIn ? "col-md-10" : "col-md-12") ms-sm-auto px-md-4">
-                @await Html.PartialAsync("_Toast")
                 @RenderBody()
             </main>
         </div>
@@ -93,33 +123,49 @@
         &copy; @DateTime.Now.Year - KS Traders
     </footer>
 
-    <!-- Core JS (jQuery + Bootstrap) -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Bootstrap 5.3.2 Bundle (includes Popper) -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Toastr -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <!-- Toastr JS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> <!-- jQuery first -->
 
-    <!-- Sidebar Filter Script -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script> <!-- Toastr after jQuery -->
+
     <script>
-        function filterSidebar(query) {
-            query = query.toLowerCase();
-            const links = document.querySelectorAll("#sidebarMenu .nav-link");
-            links.forEach(link => {
-                const text = link.innerText.toLowerCase();
-                link.parentElement.style.display = text.includes(query) ? "" : "none";
-            });
+        toastr.options = {
+            closeButton: true,
+            progressBar: true,
+            timeOut: 3000,
+            extendedTimeOut: 1000,
+            tapToDismiss: true,
+            positionClass: "toast-top-center"
+        };
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+                <text>toastr.success('@TempData["SuccessMessage"]');</text>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+                <text>toastr.error('@TempData["ErrorMessage"]');</text>
+        }
+        @if (TempData["InfoMessage"] != null)
+        {
+                <text>toastr.info('@TempData["InfoMessage"]');</text>
+        }
+        @if (TempData["WarningMessage"] != null)
+        {
+                <text>toastr.warning('@TempData["WarningMessage"]');</text>
         }
     </script>
 
-    <!-- Auto-hide Bootstrap Toasts -->
-    <script>
-        setTimeout(() => {
-            document.querySelectorAll('.toast').forEach(toast => {
-                bootstrap.Toast.getOrCreateInstance(toast).hide();
-            });
-        }, 3000);
-    </script>
+
+
+    <!-- js-->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/sidebar-search.js"></script>
 
     @RenderSection("Scripts", required: false)
 </body>

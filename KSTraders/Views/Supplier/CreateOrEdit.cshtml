@@ -1,0 +1,99 @@
+﻿@model KSTraders.Models.Supplier.SupplierModel
+
+@{
+    ViewData["Title"] = Model.SupplierID == 0 ? "Create Supplier" : "Edit Supplier";
+}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary text-white fw-semibold">
+        @ViewData["Title"]
+    </div>
+    <div class="card-body">
+        <form asp-action="CreateOrEdit" asp-controller="Supplier" method="post" id="supplierForm">
+            <input type="hidden" asp-for="SupplierID" />
+            <input type="hidden" id="loggedInUserId" value="@ViewBag.UserId" />
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="SupplierName" class="form-label">Supplier Name</label>
+                    <input asp-for="SupplierName" class="form-control" />
+                    <span asp-validation-for="SupplierName" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Email" class="form-label">Email</label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="PhoneNumber" class="form-label">Phone Number</label>
+                    <input asp-for="PhoneNumber" class="form-control" />
+                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="MobileNo" class="form-label">Mobile No</label>
+                    <input asp-for="MobileNo" class="form-control" />
+                    <span asp-validation-for="MobileNo" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-12">
+                    <label asp-for="Address1" class="form-label">Address 1</label>
+                    <input asp-for="Address1" class="form-control" />
+                    <span asp-validation-for="Address1" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-12">
+                    <label asp-for="Address2" class="form-label">Address 2</label>
+                    <input asp-for="Address2" class="form-control" />
+                    <span asp-validation-for="Address2" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="City" class="form-label">City</label>
+                    <input asp-for="City" class="form-control" />
+                    <span asp-validation-for="City" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="State" class="form-label">State</label>
+                    <input asp-for="State" class="form-control" />
+                    <span asp-validation-for="State" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Zipcode" class="form-label">Zipcode</label>
+                    <input asp-for="Zipcode" class="form-control" />
+                    <span asp-validation-for="Zipcode" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Country" class="form-label">Country</label>
+                    <input asp-for="Country" class="form-control" />
+                    <span asp-validation-for="Country" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex flex-wrap gap-3 align-items-center">
+                <button id="saveSupplierBtn" type="submit" class="btn btn-success btn-lg px-4 shadow-sm">
+                    @((Model.SupplierID == 0) ? "Save Supplier" : "Update Supplier")
+                </button>
+
+                <a asp-action="Index" class="btn btn-outline-secondary btn-lg px-4 shadow-sm">
+                    Cancel
+                </a>
+
+                <button type="button" id="btnClear" class="btn btn-secondary btn-lg px-4 shadow-sm">
+                    Clear
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/supplier.js"></script>
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    </script>
+}

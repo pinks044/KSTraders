@@ -1,63 +1,36 @@
 ﻿@model KSTraders.Models.Resources.LoginUserModel
 @{
     ViewData["Title"] = "Login";
-    ViewData["IsLoginPage"] = true; // So layout can hide sidebar if needed
+    ViewData["IsLoginPage"] = true; // For Layout
 }
 
-<style>
-    body.login-page {
-        background: linear-gradient(135deg, #74ebd5, #acb6e5);
-        min-height: 100vh;
-    }
-
-    .login-card {
-        background-color: white;
-        border-radius: 1rem;
-        box-shadow: 0 0 15px rgba(0,0,0,0.1);
-        padding: 2rem;
-    }
-
-    .login-header-icon {
-        font-size: 2rem;
-        color: #0d6efd;
-    }
-
-    .form-control:focus {
-        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
-        border-color: #0d6efd;
-    }
-</style>
-
-<div class="d-flex align-items-center justify-content-center min-vh-100">
-    <div class="col-md-4">
-        <div class="card login-card">
-            <div class="text-center mb-4">
-                <i class="bi bi-person-circle login-header-icon"></i>
-                <h4 class="mt-2">KS Traders Login</h4>
-            </div>
-            <form asp-action="Login" method="post" novalidate>
-                @* Show validation summary *@
-                @if (!ViewData.ModelState.IsValid)
-                {
-                    <div class="alert alert-danger" role="alert">
-                        @Html.ValidationSummary(false, "", new { @class = "text-danger" })
-                    </div>
-                }
-
-                <div class="form-group mb-3">
-                    <label asp-for="UserName" class="form-label"></label>
-                    <input asp-for="UserName" class="form-control" />
-                    <span asp-validation-for="UserName" class="text-danger small"></span>
-                </div>
-
-                <div class="form-group mb-4">
-                    <label asp-for="Password" class="form-label"></label>
-                    <input asp-for="Password" class="form-control" type="password" />
-                    <span asp-validation-for="Password" class="text-danger small"></span>
-                </div>
-
-                <button type="submit" class="btn btn-primary w-100">🔐 Login</button>
-            </form>
+<div class="container min-vh-100 d-flex justify-content-center align-items-center">
+    <div class="card shadow-sm p-4" style="max-width: 400px; width: 100%;">
+        <div class="text-center mb-4">
+            <i class="bi bi-person-circle fs-1 text-primary"></i>
+            <h4 class="mt-2">KS Traders Login</h4>
         </div>
+        <form asp-action="Login" method="post" novalidate>
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger" role="alert">
+                    @Html.ValidationSummary(false, "", new { @class = "mb-0" })
+                </div>
+            }
+
+            <div class="mb-3">
+                <label asp-for="UserName" class="form-label"></label>
+                <input asp-for="UserName" class="form-control" placeholder="Enter username" />
+                <span asp-validation-for="UserName" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" type="password" placeholder="Enter password" />
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">🔐 Login</button>
+        </form>
     </div>
 </div>

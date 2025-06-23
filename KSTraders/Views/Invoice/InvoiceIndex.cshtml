@@ -4,7 +4,6 @@
 @{
     ViewData["Title"] = "Invoices";
     var token = antiforgery.GetAndStoreTokens(Context).RequestToken;
-
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -12,134 +11,75 @@
     <a class="btn btn-success" href="@Url.Action("Create")">+ New Invoice</a>
 </div>
 
-<form asp-action="Index" method="get">
-    <div class="card mb-3">
-        <div class="card-header bg-primary text-white">
-            Filter Data
-        </div>
-        <div class="card-body row g-3">
-
+<!-- Filter Panel on Top -->
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        Filter Invoices
+    </div>
+    <div class="card-body">
+        <form id="filterForm" class="row g-3">
             <div class="col-md-3">
                 <label>Invoice From Date:</label>
-                <input type="date" name="InvoiceFromDate" class="form-control" value="@Model.InvoiceFromDate?.ToString("yyyy-MM-dd")" />
+                <input type="date" name="InvoiceFromDate" class="form-control" 
+                       value="@Model.InvoiceFromDate?.ToString("yyyy-MM-dd")" />
             </div>
-
             <div class="col-md-3">
                 <label>Invoice To Date:</label>
-                <input type="date" name="InvoiceToDate" class="form-control" value="@Model.InvoiceToDate?.ToString("yyyy-MM-dd")" />
+                <input type="date" name="InvoiceToDate" class="form-control"
+                       value="@Model.InvoiceToDate?.ToString("yyyy-MM-dd")" />
             </div>
-
             <div class="col-md-3">
                 <label>Buyer Name:</label>
                 <input type="text" name="BuyerName" class="form-control" value="@Model.BuyerName" />
             </div>
-
             <div class="col-md-3">
                 <label>Buyer GST Number:</label>
                 <input type="text" name="BuyerGSTNumber" class="form-control" value="@Model.BuyerGSTNumber" />
             </div>
-
             <div class="col-md-3">
                 <label>PO Number:</label>
                 <input type="text" name="PONumber" class="form-control" value="@Model.PONumber" />
             </div>
-
             <div class="col-md-3">
                 <label>PO From Date:</label>
-                <input type="date" name="POFromDate" class="form-control" value="@Model.POFromDate?.ToString("yyyy-MM-dd")" />
+                <input type="date" name="POFromDate" class="form-control"
+                       value="@Model.POFromDate?.ToString("yyyy-MM-dd")" />
             </div>
-
             <div class="col-md-3">
                 <label>PO To Date:</label>
-                <input type="date" name="POToDate" class="form-control" value="@Model.POToDate?.ToString("yyyy-MM-dd")" />
+                <input type="date" name="POToDate" class="form-control"
+                       value="@Model.POToDate?.ToString("yyyy-MM-dd")" />
             </div>
-             
             <div class="col-md-3">
                 <label>Status:</label>
-                <select name="IsActive" class="form-control">
-                    <option value="">All</option>
-                    @if (Model.IsActive == true)
-                    {
-                        <option value="true" selected>Active</option>
-                        <option value="false">Inactive</option>
-                    }
-                    else if (Model.IsActive == false)
-                    {
-                        <option value="true">Active</option>
-                        <option value="false" selected>Inactive</option>
-                    }
-                    else
-                    {
-                        <option value="true">Active</option>
-                        <option value="false">Inactive</option>
-                    }
+                <select name="IsActive" class="form-select">
+                    <option value="">-- All --</option>
+                    <option value="true" selected>Active</option>
+                    <option value="false">Inactive</option>
                 </select>
             </div>
-
             <div class="col-12 d-flex justify-content-between mt-3">
                 <div>
-                    <button type="submit" class="btn btn-primary me-2">Search</button>
-                    <a asp-action="Index" class="btn btn-secondary">Clear</a>
+                    <button type="button" id="searchBtn" class="btn btn-primary me-2">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                    <button type="button" id="clearBtn" class="btn btn-secondary">
+                        <i class="bi bi-arrow-clockwise"></i> Clear
+                    </button>
                 </div>
-                <a asp-action="ExportToExcel" class="btn btn-success">Export to Excel</a>
+                <a asp-action="ExportToExcel" class="btn btn-success">
+                    <i class="bi bi-file-earmark-excel"></i> Export to Excel
+                </a>
             </div>
-        </div>
+        </form>
     </div>
-</form>
-@if (Model.Invoice != null && Model.Invoice.Any())
-{
-    <table class="table table-hover table-bordered table-striped align-middle">
-        <thead class="table-light">
-            <tr>
-                <th style="width: 110px;">Actions</th>
-                <th>Invoice No</th>
-                <th>Invoice Date</th>
-                <th>Buyer Name</th>
-                <th>GST No</th>
-                <th>PO Number</th>
-                <th>PO Date</th>
-                <th class="text-end">Total Amount</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var invoice in Model.Invoice)
-            {
-                <tr>
-                    <td>
-                        <div class="d-flex gap-1 justify-content-center">
-                            <a class="btn btn-outline-primary btn-sm" title="Edit" asp-action="Edit" asp-route-id="@invoice.InvoiceID">
-                                <i class="bi bi-pencil-square"></i>
-                            </a>
-                            <a class="btn btn-outline-secondary btn-sm" title="View PDF" asp-action="DownloadPdf" asp-route-id="@invoice.InvoiceID" target="_blank">
-                                <i class="bi bi-file-earmark-pdf"></i> <!-- PDF icon -->
-                            </a>
-                            <button type="button"
-                                    class="btn btn-sm toggle-active-btn @(invoice.IsActive ? "btn-success" : "btn-danger")"
-                                    data-id="@invoice.InvoiceID"
-                                    data-active="@invoice.IsActive.ToString().ToLower()"
-                                    data-token="@token"
-                                    title="@(invoice.IsActive ? "Deactivate" : "Activate")">
-                                <i class="bi @(invoice.IsActive ? "bi-check-circle" : "bi-x-circle")"></i>
-                            </button>
-                        </div>
-                    </td>
-                    <td>@invoice.InvoiceID</td>
-                    <td>@invoice.InvoiceDate.ToString("dd-MMM-yyyy")</td>
-                    <td>@invoice.BuyerName</td>
-                    <td>@invoice.BuyerGSTNumber</td>
-                    <td>@invoice.PONumber</td>
-                    <td>@invoice.PODate?.ToString("dd-MMM-yyyy")</td>
-                    <td class="text-end">@invoice.TotalAmount.ToString("N2")</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+</div>
 
-}
-else
-{
-    <div class="alert alert-warning">No invoices found.</div>
-}
+<!-- Invoice Grid below Filter -->
+<div id="invoiceGrid">
+    @await Html.PartialAsync("_InvoiceGridPartial", Model.Invoice)
+</div>
+
 @section Scripts {
     <script src="~/js/InvoiceGrid.js"></script>
 }

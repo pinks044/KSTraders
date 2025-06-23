@@ -5,6 +5,8 @@ using Microsoft.Data.SqlClient;
 using QuestPDF.Infrastructure;
 using System.Data;
 using QuestPDF.Infrastructure;
+using Serilog;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -58,6 +60,15 @@ builder.Services.AddAuthentication(options =>
     options.Cookie.IsEssential = true;
     options.Cookie.HttpOnly = true;
 });
+
+// Setup Serilog file logging
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console() // Optional: for Docker/K8s
+    .WriteTo.File("Logs/log-.txt", rollingInterval: RollingInterval.Day)
+    .CreateLogger();
+
+// Register Serilog as the logging provider
+builder.Host.UseSerilog();
 
 // Set license type for QuestPDF (Community License)
 QuestPDF.Settings.License = LicenseType.Community;

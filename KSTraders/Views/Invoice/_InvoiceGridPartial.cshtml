@@ -1,0 +1,69 @@
+﻿@model IEnumerable<KSTraders.Models.Invoice.InvoiceGridModel>  
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery  
+
+@{  
+    // Generate an anti-forgery token for AJAX POSTs if needed  
+    var token = Antiforgery.GetAndStoreTokens(Context).RequestToken;  
+}  
+
+@if (Model != null && Model.Any())  
+{  
+    <table class="table table-hover table-bordered table-striped align-middle">  
+        <thead class="table-light">  
+            <tr>  
+                <th style="width:110px;"></th>  
+                <th>Invoice No</th>  
+                <th>Invoice Date</th>  
+                <th>Buyer Name</th>  
+                <th>GST No</th>  
+                <th>PO Number</th>  
+                <th>PO Date</th>  
+                <th class="text-end">Total Amount</th>  
+            </tr>  
+        </thead>  
+        <tbody>  
+            @foreach (var invoice in Model)  
+            {  
+                <tr>  
+                    <td class="text-center">  
+                        <div class="d-flex gap-1 justify-content-center align-items-center p-0">  
+                            <!-- Edit -->  
+                            <a class="p-0" title="Edit" asp-action="Edit" asp-route-id="@invoice.InvoiceID">  
+                                <img src="~/images/edit-icon.svg" alt="Edit" width="16" height="16" />  
+                            </a>  
+                            <!-- PDF -->  
+                            <a class="p-0" title="View PDF" asp-action="DownloadPdf" asp-route-id="@invoice.InvoiceID" target="_blank">  
+                                <img src="~/images/pdf-icon.svg" alt="PDF" width="16" height="16" />  
+                            </a>  
+                            <!-- Toggle Active/Inactive -->  
+                            <button type="button"  
+                                    class="btn btn-sm p-0 border-0 bg-transparent toggle-active-btn"  
+                                    data-id="@invoice.InvoiceID"  
+                                    data-active="@invoice.IsActive.ToString().ToLower()"  
+                                    data-token="@token"  
+                                    title="@(invoice.IsActive ? "Deactivate" : "Activate")">  
+                                <img src="~/images/@(invoice.IsActive ? "active-icon.svg" : "inactive-icon.svg")"  
+                                     alt="@(invoice.IsActive ? "Active" : "Inactive")"  
+                                     width="16"  
+                                     height="16" />  
+                            </button>  
+                        </div>  
+                    </td>  
+                    <td>@invoice.InvoiceID</td>  
+                    <td>@invoice.InvoiceDate.ToString("dd-MMM-yyyy")</td>  
+                    <td>@invoice.BuyerName</td>  
+                    <td>@invoice.BuyerGSTNumber</td>  
+                    <td>@invoice.PONumber</td>  
+                    <td>@invoice.PODate?.ToString("dd-MMM-yyyy")</td>  
+                    <td class="text-end">@invoice.TotalAmount.ToString("N2")</td>  
+                </tr>  
+            }  
+        </tbody>  
+    </table>  
+}  
+else  
+{  
+    <div class="alert alert-warning text-center">  
+        No invoices found.  
+    </div>  
+}
