@@ -18,6 +18,12 @@ builder.Services.AddControllersWithViews(options =>
                      .RequireAuthenticatedUser()
                      .Build();
     options.Filters.Add(new AuthorizeFilter(policy));
+
+})
+.AddJsonOptions(options =>
+{
+    // Use PascalCase as-is from your C# models
+    options.JsonSerializerOptions.PropertyNamingPolicy = null;
 })
 .AddViewOptions(options =>
 {

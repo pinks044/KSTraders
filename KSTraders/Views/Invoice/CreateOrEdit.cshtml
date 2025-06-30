@@ -151,16 +151,13 @@
         <button id="saveInvoiceBtn" type="submit" class="btn btn-success btn-lg px-4 shadow-sm">
             @((Model.InvoiceId == 0) ? "Save Invoice" : "Update Invoice")
         </button>
-        <a asp-action="InvoiceIndex" class="btn btn-outline-secondary btn-lg px-4">Cancel</a>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-lg px-4">Cancel</a>
         <button type="button" id="btnClear" class="btn btn-secondary btn-lg px-4 shadow-sm">Clear</button>
     </div>
 </form>
 
 
 @section Scripts {
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
     <script src="~/js/Invoice.js" asp-append-version="true"></script>
     <script src="~/js/InvoiceForm.js" asp-append-version="true"></script>
     <partial name="_ValidationScriptsPartial" />

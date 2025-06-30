@@ -1,0 +1,73 @@
+﻿@model KSTraders.Models.MasterMaintenance.MasterMaintenanceConfigModel
+
+@{
+    ViewData["Title"] = "Master Maintenance";
+}
+
+<div class="container">
+    <h3>Master Maintenance</h3>
+
+    <!-- Dropdown -->
+    <div class="form-group row">
+        <label class="col-sm-2 col-form-label">Select Master:</label>
+        <div class="col-sm-4">
+            <select id="ddlMasterMaintenanceConfig" onchange="onchangeddlMasterMaintenanceConfig()">
+                <option value="">-- Select --</option>
+                <option value="1">Unit</option>
+                <option value="2">Transport</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Grid for Unit -->
+    <div id="dvUnitConfigGrid" class="mt-3" style="display:none;">
+        <table id="tblUnitGrid" class="table table-hover table-bordered">
+            <thead class="table-secondary">
+                <tr>
+                    <th style="width: 60px;">
+                        <input type="checkbox" id="chkUnitActiveOnly" checked onchange="BindUnitGrid()" />
+                    </th>
+                    <th>Unit</th>
+                    <th>Unit Description</th>
+                    <th style="width: 120px;">Sequence #</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div class="mt-2 text-end pe-2">
+            <span id="unitTotalCount">Total Number of Records: <strong>0</strong></span>
+        </div>
+    </div>
+
+    <!-- Div for Unit Add/Edit -->
+    <div id="divUnitConfigAdd" style="display:none;">
+        @Html.Partial("~/Views/MasterMaintenance/_UnitConfigAdd.cshtml", Model.UnitConfig)
+    </div>
+</div>
+
+<!-- ✅ This must be outside the <div> -->
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Ensure SumoSelect is available
+            if ($.fn.SumoSelect) {
+                $('#ddlMasterMaintenanceConfig').SumoSelect({
+                    search: true,
+                    searchText: 'Search Master...',
+                    placeholder: 'Select Master',
+                    csvDispCount: 1,
+                    selectAll: false
+                });
+
+                $('#ddlMasterMaintenanceConfig').on('change', function () {
+                    onchangeddlMasterMaintenanceConfig();
+                });
+            } else {
+                console.error("SumoSelect is not loaded!");
+            }
+        });
+    </script>
+
+    <script src="~/js/mastermaintenance.js"></script>
+}
