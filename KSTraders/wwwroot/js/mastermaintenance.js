@@ -49,18 +49,16 @@ function BindUnitGrid() {
             let count = 0;
 
             data.forEach(item => {
+                const editIcon = `<img src="/images/edit-icon.svg" title="Edit Unit" style="width:16px; height:18px; cursor:pointer;" onclick="editUnit(${item.UnitId})" />`;
                 const statusIcon = item.IsActive
                     ? `<img src="/images/active-icon.svg" title="Deactivate" style="width:18px; height:16px; cursor:pointer;" onclick="toggleActive(${item.UnitId}, false)" />`
                     : `<img src="/images/inactive-icon.svg" title="Activate" style="width:18px; height:16px; cursor:pointer;" onclick="toggleActive(${item.UnitId}, true)" />`;
-
-                const editIcon = `<img src="/images/edit-icon.svg" title="Edit Unit" style="width:16px; height:18px; cursor:pointer;" onclick="editUnit(${item.UnitId})" />`;
-
                 html += `
                         <tr>
                             <td class="text-center align-middle">
                                 <div class="d-flex justify-content-center align-items-center gap-2">
-                                    ${statusIcon}
                                     ${editIcon}
+                                    ${statusIcon}                                 
                                 </div>
                             </td>
                             <td class="align-middle">${item.UnitName}</td>

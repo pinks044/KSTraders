@@ -1,14 +1,12 @@
-<svg id="grid_edit_icon" data-name="grid edit icon" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="16.625" height="15.957" viewBox="0 0 16.625 15.957">
-  <defs>
-    <clipPath id="clip-path">
-      <rect id="Rectangle_8832" data-name="Rectangle 8832" width="16.625" height="15.957" transform="translate(0 0)" fill="none"/>
-    </clipPath>
-  </defs>
-  <g id="Group_10705" data-name="Group 10705" transform="translate(136 96)">
-    <g id="Group_10704" data-name="Group 10704" transform="translate(-136 -96)" clip-path="url(#clip-path)">
-      <path id="Path_13204" data-name="Path 13204" d="M14.134,7.952v5.429a1.926,1.926,0,0,1-1.924,1.926H2.581A1.967,1.967,0,0,1,.65,13.315v-9.5A1.966,1.966,0,0,1,2.581,1.823h4.2" fill="none" stroke="#3b276a" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.3"/>
-      <path id="Path_13205" data-name="Path 13205" d="M14.008,4.049,12.689,2.734a.7.7,0,0,1,0-1h0l.65-.649a1.5,1.5,0,0,1,2.115,0l0,0a1.776,1.776,0,0,1,0,2.511l-.449.449a.7.7,0,0,1-.995,0Z" fill="none" stroke="#3b276a" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.3"/>
-      <path id="Path_13206" data-name="Path 13206" d="M12.594,1.859,6.621,7.585,5.528,11.13l3.082-.654,6.557-6.591" fill="none" stroke="#3b276a" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.3"/>
-    </g>
-  </g>
+<svg id="grid_edit_icon" data-name="grid edit icon" xmlns="http://www.w3.org/2000/svg" width="16.625" height="15.957" viewBox="0 0 16.625 15.957">
+	<defs>
+		<clipPath id="clip-path">
+			<rect width="16.625" height="15.957" fill="none"/>
+		</clipPath>
+	</defs>
+	<g clip-path="url(#clip-path)">
+		<path d="M14.134,7.952v5.429a1.926,1.926,0,0,1-1.924,1.926H2.581A1.967,1.967,0,0,1,.65,13.315v-9.5A1.966,1.966,0,0,1,2.581,1.823h4.2" fill="none" stroke="#2F63FF" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.3"/>
+		<path d="M14.008,4.049,12.689,2.734a.7.7,0,0,1,0-1h0l.65-.649a1.5,1.5,0,0,1,2.115,0l0,0a1.776,1.776,0,0,1,0,2.511l-.449.449a.7.7,0,0,1-.995,0Z" fill="none" stroke="#2F63FF" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.3"/>
+		<path d="M12.594,1.859,6.621,7.585,5.528,11.13l3.082-.654,6.557-6.591" fill="none" stroke="#2F63FF" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.3"/>
+	</g>
 </svg>

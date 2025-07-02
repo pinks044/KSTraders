@@ -35,10 +35,23 @@
     });
 
     // Toggle Active/Inactive (delegated from the grid container)
+    let supplierToggleTarget = null;
+
     $('#supplierGrid').on('click', '.toggle-active-btn', function () {
-        var button = $(this);
-        var id = button.data('id');
-        var isActive = button.data('active') === true || button.data('active') === 'true';
+        supplierToggleTarget = $(this);
+        const isActive = supplierToggleTarget.data('active') === true || supplierToggleTarget.data('active') === 'true';
+        const message = `Are you sure you want to ${isActive ? 'inactivate' : 'activate'} this record?`;
+
+        $('#confirmationMessage').text(message);
+        $('#confirmationModal').modal('show');
+    });
+
+    // On confirm
+    $('#btnConfirmYes').off('click').on('click', function () {
+        if (!supplierToggleTarget) return;
+
+        const id = supplierToggleTarget.data('id');
+        const isActive = supplierToggleTarget.data('active') === true || supplierToggleTarget.data('active') === 'true';
 
         $.ajax({
             url: '/Supplier/ToggleActive',
@@ -46,13 +59,13 @@
             data: { id: id, isActive: isActive },
             success: function (response) {
                 if (response.success) {
-                    // Update this button’s icon & data-active
-                    var newStatus = response.newStatus;
-                    var iconPath = newStatus ? '/images/active-icon.svg' : '/images/inactive-icon.svg';
-                    button.find('img').attr('src', iconPath);
-                    button.data('active', newStatus);
+                    const newStatus = response.newStatus;
+                    const iconPath = newStatus ? '/images/active-icon.svg' : '/images/inactive-icon.svg';
 
-                    toastr.success('Supplier ' + (newStatus ? 'Activated' : 'Deactivated') + ' successfully.');
+                    supplierToggleTarget.find('img').attr('src', iconPath);
+                    supplierToggleTarget.data('active', newStatus);
+
+                    toastr.success(`Supplier ${newStatus ? 'Activated' : 'Deactivated'} successfully.`);
                 } else {
                     toastr.error(response.message || 'Failed to toggle status.');
                 }
@@ -61,11 +74,13 @@
                 toastr.error('Server error while toggling status.');
             },
             complete: function () {
-                // After toggle, reload the grid to reflect any other changes
+                $('#confirmationModal').modal('hide');
                 reloadGrid();
+                supplierToggleTarget = null;
             }
         });
     });
+
 
     // Optional: other buttons on the page
     $('#btnClear').on('click', function () {
