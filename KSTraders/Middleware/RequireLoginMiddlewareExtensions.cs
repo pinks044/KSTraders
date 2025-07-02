@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Builder;
-
-public static class RequireLoginMiddlewareExtensions
+namespace KSTraders.Middleware
 {
-    public static IApplicationBuilder UseRequireLogin(this IApplicationBuilder builder)
+    public static class RequireLoginMiddlewareExtensions
     {
-        return builder.UseMiddleware<RequireLoginMiddleware>();
+        public static IApplicationBuilder UseRequireLogin(this IApplicationBuilder builder)
+        {
+            return builder.UseMiddleware<RequireLoginMiddleware>();
+        }
     }
 }

@@ -38,31 +38,36 @@
 
     // Toggle Active/Inactive → update status then reload grid
     $('#invoiceGrid').on('click', '.toggle-active-btn', function () {
-        var button = $(this);
-        var id = button.data('id');
-        var isActive = button.data('active') === true || button.data('active') === 'true';
-        var token = button.data('token');
+        const button = $(this);
+        const id = button.data('id');
+        const isActive = button.data('active') === true || button.data('active') === 'true';
+        const token = button.data('token');
+        const action = isActive ? 'deactivate' : 'activate';
 
-        $.ajax({
-            url: '/Invoice/ToggleActive',
-            type: 'POST',
-            headers: {
-                'RequestVerificationToken': token,
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            data: { id: id, isActive: isActive },
-            success: function (response) {
-                if (response.success) {
-                    toastr.success(`Invoice ${isActive ? 'Deactivated' : 'Activated'} successfully.`);
-                    // reload grid after a short delay to let toastr show
-                    setTimeout(reloadGrid, 500);
-                } else {
-                    toastr.error(response.message || 'Failed to toggle status.');
+        showConfirmation(`Are you sure you want to ${action} this invoice?`, function () {
+            $.ajax({
+                url: '/Invoice/ToggleActive',
+                type: 'POST',
+                headers: {
+                    'RequestVerificationToken': token,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                data: { id: id, isActive: isActive },
+                success: function (response) {
+                    if (response.success) {
+                        toastr.success(`Invoice ${isActive ? 'Deactivated' : 'Activated'} successfully.`);
+                        setTimeout(reloadGrid, 500);
+                    } else {
+                        toastr.error(response.message || 'Failed to toggle status.');
+                    }
+                },
+                error: function () {
+                    toastr.error('Server error while toggling status.');
                 }
-            },
-            error: function () {
-                toastr.error('Server error while toggling status.');
-            }
+            });
         });
     });
+
+
+
 });

@@ -28,4 +28,11 @@
         public string ModifiedBy { get; set; }
         public DateTime? ModifiedOn { get; set; }
     }
+
+    public class UnitStatusRequest
+    {
+        public int UnitId { get; set; }
+        public bool IsActive { get; set; }
+        public int LoggedInUserId { get; set; }
+    }
 }

@@ -97,4 +97,9 @@ td, th {
     vertical-align: middle;
     text-align: center;
 }
+.table th, .table td {
+    vertical-align: middle !important;
+    padding: 0.5rem 0.75rem;
+}
+
 

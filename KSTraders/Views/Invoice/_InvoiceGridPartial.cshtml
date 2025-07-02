@@ -34,19 +34,19 @@
                             <!-- PDF -->  
                             <a class="p-0" title="View PDF" asp-action="DownloadPdf" asp-route-id="@invoice.InvoiceID" target="_blank">  
                                 <img src="~/images/pdf-icon.svg" alt="PDF" width="16" height="16" />  
-                            </a>  
-                            <!-- Toggle Active/Inactive -->  
-                            <button type="button"  
-                                    class="btn btn-sm p-0 border-0 bg-transparent toggle-active-btn"  
-                                    data-id="@invoice.InvoiceID"  
-                                    data-active="@invoice.IsActive.ToString().ToLower()"  
-                                    data-token="@token"  
-                                    title="@(invoice.IsActive ? "Deactivate" : "Activate")">  
-                                <img src="~/images/@(invoice.IsActive ? "active-icon.svg" : "inactive-icon.svg")"  
-                                     alt="@(invoice.IsActive ? "Active" : "Inactive")"  
-                                     width="16"  
-                                     height="16" />  
-                            </button>  
+                            </a>
+                            <!-- Inside grid row -->
+                            <button type="button"
+                                    class="btn btn-sm p-0 border-0 bg-transparent toggle-active-btn"
+                                    data-id="@invoice.InvoiceID"
+                                    data-active="@invoice.IsActive.ToString().ToLower()"
+                                    data-token="@token"
+                                    title="@(invoice.IsActive ? "Deactivate" : "Activate")">
+                                <img src="~/images/@(invoice.IsActive ? "active-icon.svg" : "inactive-icon.svg")"
+                                     alt="@(invoice.IsActive ? "Active" : "Inactive")"
+                                     width="16"
+                                     height="16" />
+                            </button>
                         </div>  
                     </td>  
                     <td>@invoice.InvoiceID</td>  
@@ -66,4 +66,7 @@ else
     <div class="alert alert-warning text-center">  
         No invoices found.  
     </div>  
+}
+@section Scripts {
+    <script src="~/js/site.js"></script>
 }

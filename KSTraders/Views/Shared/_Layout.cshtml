@@ -1,4 +1,4 @@
-﻿@inject IHttpContextAccessor HttpContextAccessor
+﻿@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
 
 <!DOCTYPE html>
 <html lang="en">
@@ -115,7 +115,7 @@
     <!-- jQuery Validation (Optional) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
-
+    
     <!-- Toastr Notifications -->
     <script>
         toastr.options = {
@@ -145,6 +145,8 @@
         }
     </script>
 
+    @Html.Partial("~/Views/Shared/_ConfirmationModal.cshtml")
     @RenderSection("Scripts", required: false)
+
 </body>
 </html>

@@ -1,4 +1,15 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
+﻿// common toggle code
+let toggleCallback = null;
 
-// Write your JavaScript code.
+function showConfirmation(message, confirmCallback) {
+    $('#confirmationMessage').text(message);
+    toggleCallback = confirmCallback;
+    $('#confirmationModal').modal('show');
+}
+
+$(document).on('click', '#btnConfirmYes', function () {
+    if (typeof toggleCallback === 'function') {
+        toggleCallback();
+    }
+    $('#confirmationModal').modal('hide');
+});

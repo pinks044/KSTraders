@@ -1,42 +1,19 @@
 ﻿@model KSTraders.Models.MasterMaintenance.UnitConfigModel
 
-<!-- Bootstrap Modal for Add/Edit Unit -->
-<div class="modal fade" id="unitMasterModal" tabindex="-1" aria-labelledby="unitMasterModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="unitMasterModalLabel">Add/Edit Unit</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
+<input type="hidden" id="UnitId" value="0" />
 
-                <input type="hidden" id="UnitId" value="@Model.UnitId" />
-
-                <div class="mb-3">
-                    <label for="UnitName" class="form-label">Unit Name</label>
-                    <input type="text" class="form-control" id="UnitName" value="@Model.UnitName" />
-                </div>
-
-                <div class="mb-3">
-                    <label for="UnitDescription" class="form-label">Unit Description</label>
-                    <input type="text" class="form-control" id="UnitDescription" value="@Model.UnitDescription" />
-                </div>
-
-                <div class="mb-3">
-                    <label for="UnitSequenceNo" class="form-label">Sequence No</label>
-                    <input type="number" class="form-control" id="UnitSequenceNo" value="@Model.SequenceNo" />
-                </div>
-
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" id="UnitIsActive" @(Model.IsActive ? "checked" : "") />
-                    <label class="form-check-label" for="UnitIsActive">Is Active</label>
-                </div>
-
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary" onclick="saveUnit()">Save</button>
-            </div>
-        </div>
-    </div>
+<div class="mb-3">
+    <label for="UnitName" class="form-label">Unit Name</label>
+    <input type="text" class="form-control" id="UnitName" />
 </div>
+
+<div class="mb-3">
+    <label for="UnitDescription" class="form-label">Unit Description</label>
+    <input type="text" class="form-control" id="UnitDescription" />
+</div>
+
+<div class="text-end">
+    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+    <button type="button" class="btn btn-primary" onclick="saveUnit()">Save</button>
+</div>
+

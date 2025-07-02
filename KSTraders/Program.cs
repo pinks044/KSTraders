@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.Data.SqlClient;
 using QuestPDF.Infrastructure;
 using System.Data;
-using QuestPDF.Infrastructure;
 using Serilog;
+using KSTraders.Middleware;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,13 +22,14 @@ builder.Services.AddControllersWithViews(options =>
 })
 .AddJsonOptions(options =>
 {
-    // Use PascalCase as-is from your C# models
     options.JsonSerializerOptions.PropertyNamingPolicy = null;
 })
 .AddViewOptions(options =>
 {
     options.HtmlHelperOptions.ClientValidationEnabled = false;
-});
+})
+.AddRazorRuntimeCompilation(); // ✅ Combine here directly
+
 
 builder.Services.AddScoped<IDbConnection>(sp =>
     new SqlConnection(builder.Configuration.GetConnectionString("SQLConnectionString")));
@@ -43,7 +44,7 @@ builder.Services.AddDistributedMemoryCache();
 
 builder.Services.AddSession(options =>
 {
-    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.IdleTimeout = TimeSpan.FromMinutes(10);
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 });
@@ -59,7 +60,6 @@ builder.Services.AddAuthentication(options =>
 .AddCookie("MyCookieAuth", options =>
 {
     options.LoginPath = "/Account/Login";
-    options.AccessDeniedPath = "/Account/AccessDenied";
     options.Cookie.Name = "MyAuthCookie";
     options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
     options.SlidingExpiration = true;
@@ -95,6 +95,8 @@ app.UseSession();         // Must come before Authentication and Authorization
 app.UseAuthentication();  // Must come before Authorization
 
 app.UseAuthorization();
+
+app.UseRequireLogin();
 
 app.Use(async (context, next) =>
 {
