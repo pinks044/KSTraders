@@ -148,41 +148,27 @@ namespace KSTraders.Controllers
             return View(buyer);
         }
 
-        public class ToggleStatusRequest
-        {
-            public int Id { get; set; }
-            public bool IsActive { get; set; }
-        }
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult ToggleStatus([FromBody] ToggleStatusRequest request)
+        public IActionResult ToggleStatus(int id, bool isActive)
         {
-            if (request == null)
-                return BadRequest("Invalid request data.");
-
-            // Assume your _sqlHelper is initialized and working
-            var paramGet = new DynamicParameters();
-            paramGet.Add("@Id", request.Id);
-
-            var buyer = _sqlHelper.QuerySingleOrDefault<BuyerViewModel>("USP_GetBuyerById", paramGet);
-            if (buyer == null)
-                return NotFound();
             int? userId = HttpContext.Session.GetInt32("UserId");
 
             var paramUpdate = new DynamicParameters();
-            paramUpdate.Add("@Id", request.Id);
-            paramUpdate.Add("@IsActive", request.IsActive);
+            paramUpdate.Add("@Id", id);
+            paramUpdate.Add("@IsActive", isActive);
             paramUpdate.Add("@ModifiedBy", userId);
-            // Add modified by user if you have that context
 
             _sqlHelper.ExecuteSP("USP_ActiveInActiveBuyer", paramUpdate);
 
             return Json(new
             {
                 success = true,
-                message = $"Buyer has been {(request.IsActive ? "activated" : "deactivated")} successfully."
+                newStatus = !isActive, // Flip the status for the updated result
+                message = $"Buyer has been {(isActive ? "deactivated" : "activated")} successfully."
             });
         }
+
+
         [HttpGet]
         public IActionResult GetAntiforgeryToken()
         {

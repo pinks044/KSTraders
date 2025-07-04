@@ -5,7 +5,6 @@
 @{
     ViewData["Title"] = "Buyers";
 
-    // For toggling sort order links
     string GetSortParam(string column)
     {
         if (Model.SortOrder.StartsWith(column))
@@ -16,10 +15,7 @@
     }
 }
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
-
-<h2>Buyers</h2>
+<h3 class="mb-4">Buyer Master</h3>
 
 <div class="row align-items-center mb-4">
     <!-- Left: Filter Form -->
@@ -82,14 +78,10 @@
     </div>
 </div>
 
-
-
-<table class="table table-hover align-middle buyer-grid">
-    <thead class="table-light">
+<table class="table table-bordered table-striped table-hover align-middle text-nowrap">
+    <thead class="table-secondary">
         <tr>
-            <th></th>
-            <th></th>
-            <th></th>
+            <th class="text-center" style="width:60px;"></th>
             <th>Name</th>
             <th>Address</th>
             <th>City</th>
@@ -103,23 +95,32 @@
         @foreach (var buyer in Model.Buyers)
         {
             <tr>
-                <td>
-                    <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox"
-                               id="statusSwitch_@buyer.Id"
-                               @(buyer.IsActive ? "checked" : "")
-                               onchange="toggleStatus(@buyer.Id, this.checked)">
+                <td class="text-center">
+                    <div class="d-flex justify-content-center align-items-center gap-2">
+                        <!-- View Icon -->
+                        <a asp-action="Details" asp-route-id="@buyer.Id"
+                           class="btn btn-sm p-0 border-0 bg-transparent text-info"
+                           title="View">
+                            <img src="~/images/view-icon.svg" alt="View" width="16" height="16" />
+                        </a>
+                        <!-- Edit Icon -->
+                        <a asp-action="Edit" asp-route-id="@buyer.Id"
+                           class="btn btn-sm p-0 border-0 bg-transparent text-warning"
+                           title="Edit">
+                            <img src="~/images/edit-icon.svg" alt="Edit" width="16" height="16" />
+                        </a>
+                        <!-- Toggle Status Button -->
+                        <button type="button"
+                                class="btn btn-sm p-0 border-0 bg-transparent toggle-buyer-active-btn"
+                                data-id="@buyer.Id"
+                                data-active="@buyer.IsActive.ToString().ToLower()"
+                                title="@(buyer.IsActive ? "Deactivate" : "Activate")">
+                            <img src="~/images/@(buyer.IsActive ? "active-icon.svg" : "inactive-icon.svg")"
+                                 alt="@(buyer.IsActive ? "Active" : "Inactive")"
+                                 width="16"
+                                 height="16" />
+                        </button>
                     </div>
-                </td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@buyer.Id" class="action-icon text-warning">
-                        <i class="bi bi-pencil-square"></i>
-                    </a>
-                </td>
-                <td>
-                    <a asp-action="Details" asp-route-id="@buyer.Id" class="action-icon text-info">
-                        <i class="bi bi-eye"></i>
-                    </a>
                 </td>
                 <td>@buyer.Name</td>
                 <td>@(string.Join(", ", new[] { buyer.Address1, buyer.Address2 }.Where(s => !string.IsNullOrWhiteSpace(s))))</td>
@@ -132,31 +133,17 @@
         }
     </tbody>
 </table>
-
-<!-- Pagination UI here (optional) -->
-
 <style>
-    .btn i.bi {
-        font-size: 1.1rem;
-    }
     td, th {
         vertical-align: middle !important;
         text-align: center;
     }
-    .buyer-grid .action-icon {
-        font-size: 1.25rem;
-        margin-right: 3px;
-        display: inline-block;
-    }
-    .buyer-grid .form-switch {
-        padding-left: 2rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+
+    .form-check-input {
+        cursor: pointer;
     }
 </style>
 
 @section Scripts {
-    <script src="~/js/buyer-status-toggle.js"></script>
-    <script src="~/js/buyer-search.js"></script>
+    <script src="~/js/buyer.js"></script>
 }
