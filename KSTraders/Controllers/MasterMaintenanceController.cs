@@ -110,5 +110,41 @@ namespace KSTraders.Controllers
                 return Json(new { success = false, message = "Error saving unit." });
             }
         }
+
+        [HttpPost]
+        public IActionResult UpdateUnitDisplayOrder(int unitId, int oldSeq, int newSeq)
+        {
+            try
+            {
+                int? userId = HttpContext.Session.GetInt32("UserId");
+               
+                var parameters = new DynamicParameters();
+                parameters.Add("@UnitId", unitId);
+                parameters.Add("@OldSeq", oldSeq);
+                parameters.Add("@NewSeq", newSeq);
+                parameters.Add("@ModifiedBy", userId);
+
+                var result = _sqlHelper.ExecuteScalar<int>("USP_Unit_ChangeDisplayOrder", parameters);
+
+                if (result == 1)
+                {
+                    return Json(new { success = true, message = "Unit order updated successfully." });
+                }
+                else
+                {
+                    return Json(new { success = false, message = "Failed to update unit order." });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "An error occurred while updating unit order.",
+                    error = ex.Message
+                });
+            }
+        }
+
     }
 }

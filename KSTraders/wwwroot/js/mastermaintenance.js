@@ -53,41 +53,78 @@ function BindUnitGrid() {
                 const statusIcon = item.IsActive
                     ? `<img src="/images/active-icon.svg" title="Deactivate" style="width:18px; height:16px; cursor:pointer;" onclick="toggleActive(${item.UnitId}, false)" />`
                     : `<img src="/images/inactive-icon.svg" title="Activate" style="width:18px; height:16px; cursor:pointer;" onclick="toggleActive(${item.UnitId}, true)" />`;
+
                 html += `
-                        <tr>
-                            <td class="text-center align-middle">
-                                <div class="d-flex justify-content-center align-items-center gap-2">
-                                    ${editIcon}
-                                    ${statusIcon}                                 
-                                </div>
-                            </td>
-                            <td class="align-middle">${item.UnitName}</td>
-                            <td class="align-middle">${item.UnitDescription}</td>
-                            <td class="align-middle">
-                                <input type="number" class="form-control form-control-sm sequence-input"
-                                       value="${item.SequenceNo}" data-id="${item.UnitId}" />
-                            </td>
-                        </tr>`;
+                    <tr>
+                        <td class="text-center align-middle">
+                            <div class="d-flex justify-content-center align-items-center gap-2">
+                                ${editIcon}
+                                ${statusIcon}
+                            </div>
+                        </td>
+                        <td class="align-middle">${item.UnitName}</td>
+                        <td class="align-middle">${item.UnitDescription}</td>
+                        <td class="align-middle">
+                            <input type="number" class="form-control form-control-sm sequence-input"
+                                   value="${item.SequenceNo}" data-id="${item.UnitId}" />
+                        </td>
+                    </tr>`;
                 count++;
             });
 
-            // Always bind the grid
             $('#tblUnitGrid tbody').html(
                 count > 0 ? html : '<tr><td colspan="4" class="text-center">No records found.</td></tr>'
             );
 
             $('#unitTotalCount strong').text(count);
-            $('#dvUnitConfigGrid').show(); // Always visible
+            $('#dvUnitConfigGrid').show();
+
+            // Make rows sortable
+            $('#tblUnitGrid tbody').sortable({
+                helper: fixWidthHelper,
+                update: function (event, ui) {
+                    const $movedRow = ui.item;
+                    const unitId = $movedRow.find('.sequence-input').data('id');
+                    const oldOrder = parseInt($movedRow.find('.sequence-input').attr('value'));
+                    const newOrder = $movedRow.index() + 1;
+
+                    if (oldOrder !== newOrder) {
+                        updateUnitDisplayOrder(unitId, oldOrder, newOrder);
+                        $movedRow.find('.sequence-input')
+                            .val(newOrder)
+                            .attr('value', newOrder);
+                    }
+                }
+            });
+            function fixWidthHelper(e, ui) {
+                ui.children().each(function () {
+                    $(this).width($(this).width());
+                });
+                return ui;
+            }
+
+            // ✅ Bind input change for sequence update
+            $('#tblUnitGrid').off('change', '.sequence-input').on('change', '.sequence-input', function () {
+                const $input = $(this);
+                const unitId = $input.data('id');
+                const oldOrder = parseInt($input.attr('value'));
+                const newOrder = parseInt($input.val());
+
+                if (!isNaN(newOrder) && oldOrder !== newOrder) {
+                    updateUnitDisplayOrder(unitId, oldOrder, newOrder);
+                } else {
+                    $input.val(oldOrder);
+                }
+            });
         },
         error: function () {
             toastr.error("Failed to load Unit grid.");
             $('#tblUnitGrid tbody').html('<tr><td colspan="4" class="text-center text-danger">Failed to load data.</td></tr>');
             $('#unitTotalCount strong').text('0');
-            $('#dvUnitConfigGrid').show(); // Still keep grid visible
+            $('#dvUnitConfigGrid').show();
         }
     });
 }
-
 
 // Toggle active/inactive
 function toggleActive(unitId, isActive) {
@@ -117,9 +154,6 @@ function toggleActive(unitId, isActive) {
         });
     });
 }
-
-
-
 
 // Save Unit (Add/Edit)
 function saveUnit() {
@@ -164,7 +198,6 @@ function saveUnit() {
         }
     });
 }
-
 
 // Edit Unit
 function editUnit(unitId) {
@@ -218,5 +251,25 @@ function filterUnitGrid() {
         const match = unit.includes(search) || desc.includes(search);
         $(this).toggle(match);
     });
+}
+
+//Update Display order.
+function updateUnitDisplayOrder(unitId, oldOrder, newOrder) {
+    $.post('/MasterMaintenance/UpdateUnitDisplayOrder', {
+        unitId: unitId,
+        oldSeq: oldOrder,
+        newSeq: newOrder
+    })
+        .done(function (response) {
+            if (response.success) {
+                toastr.success(response.message);
+                BindUnitGrid(); // Reload the grid after successful update
+            } else {
+                toastr.error(response.message || "Failed to update unit order.");
+            }
+        })
+        .fail(function () {
+            toastr.error("Server error while updating unit order.");
+        });
 }
 

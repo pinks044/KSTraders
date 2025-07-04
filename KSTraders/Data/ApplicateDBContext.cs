@@ -1,4 +1,5 @@
 ﻿using Dapper;
+using Microsoft.Data.SqlClient;
 using System.Data;
 using static Dapper.SqlMapper;
 
@@ -9,6 +10,7 @@ public interface ISqlHelper
     GridReader QueryMultipleSP(string storedProcedureName, DynamicParameters parameters);
     int ExecuteSP(string spName, DynamicParameters parameters, IDbTransaction transaction = null);
     int ExecuteNonQuery(string procedureName, DynamicParameters parameters, CommandType commandType);
+    T ExecuteScalar<T>(string spName, DynamicParameters parameters);
 
 }
 
@@ -57,5 +59,9 @@ public class SqlHelper : ISqlHelper
     public int ExecuteNonQuery(string procedureName, DynamicParameters parameters, CommandType commandType)
     {      
       return _db.Execute(procedureName, parameters, commandType: commandType);
+    }
+    public T ExecuteScalar<T>(string spName, DynamicParameters parameters)
+    {
+        return _db.ExecuteScalar<T>(spName, parameters, commandType: CommandType.StoredProcedure);
     }
 }

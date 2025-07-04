@@ -53,8 +53,6 @@ namespace KSTraders.Controllers
             return View(viewModel);
         }
 
-
-
         [HttpGet]
         public IActionResult Create() => View();
 
