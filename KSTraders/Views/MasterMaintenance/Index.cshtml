@@ -27,13 +27,14 @@
                     <button id="btnAddUnit" class="btn btn-sm btn-primary" style="display: none;">
                         Add Unit
                     </button>
+                    <button id="btnAddTransport" class="btn btn-sm btn-primary" style="display: none;">Add Transport</button>
                 </div>
             </div>
         </div>
     </div>
 
 
-    <!-- Grid -->
+   <!-- Unit Grid -->
     <div id="dvUnitConfigGrid" style="display: none;">
         <table id="tblUnitGrid" class="table table-bordered table-hover align-middle">
             <thead class="table-light">
@@ -59,9 +60,11 @@
             </thead>
             <tbody></tbody>
         </table>
-
         <div class="text-end pe-2">
             <span id="unitTotalCount">Total Number of Records: <strong>0</strong></span>
+        </div>
+        <div id="unitLoader" class="text-center py-3" style="display:none;">
+            <div class="spinner-border text-primary" role="status"></div>
         </div>
     </div>
 
@@ -79,8 +82,62 @@
             </div>
         </div>
     </div>
-</div>
 
+    <!-- Unit Grid End -->
+    
+    <!-- Transport Grid -->
+    <div id="dvTransportConfigGrid" style="display: none;">
+        <table id="tblTransportGrid" class="table table-bordered table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th class="text-center"><input type="checkbox" id="chkTransportActiveOnly" checked onchange="BindTransportGrid()" /></th>
+                    <th>Transport Name</th>
+                    <th>Contact Person</th>
+                    <th>Mobile</th>
+                    <th>Email</th>
+                    <th>City</th>
+                    <th style="width: 140px;">
+                        Sequence #
+                        <i class="bi bi-search text-primary float-end" style="cursor:pointer;" onclick="toggleTransportSearch()" title="Search"></i>
+                    </th>
+                </tr>
+                <tr id="transportSearchRow" style="display: none;">
+                    <td colspan="7" class="text-end pe-2">
+                        <input type="text" id="txtTransportSearch"
+                               class="form-control form-control-sm w-25 d-inline-block"
+                               placeholder="Search"
+                               onkeyup="filterTransportGrid()" />
+                    </td>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <div class="text-end pe-2">
+            <span id="transportTotalCount">Total Number of Records: <strong>0</strong></span>
+        </div>
+        <div id="transportLoader" class="text-center py-3" style="display:none;">
+            <div class="spinner-border text-primary" role="status"></div>
+        </div>
+    </div>
+    
+    <!-- Transport Modal -->
+    <div class="modal fade" id="transportModal" tabindex="-1" aria-labelledby="transportModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="transportModalLabel">Add Transport</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="divTransportConfigAdd">
+                    <!-- Changed here -->
+                    @Html.Partial("~/Views/MasterMaintenance/_TransportConfigAdd.cshtml", Model.TransportConfig)
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Transport Grid End -->
+</div>
+ 
 @section Scripts {
     <script>
         $(document).ready(function () {

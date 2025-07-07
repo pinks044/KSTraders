@@ -146,5 +146,130 @@ namespace KSTraders.Controllers
             }
         }
 
+        [HttpGet]
+        public IActionResult GetTransports(bool isActive)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add("@IsActive", isActive);
+
+            var transports = _sqlHelper.QuerySP<TransportConfigModel>("USP_Transport_GetByStatus", parameters).ToList();
+
+            return Json(transports);
+        }
+
+
+        [HttpGet]
+        public IActionResult LoadTransportForm()
+        {
+            return PartialView("_TransportConfigAdd"); // or specify full path if needed
+        }
+
+        [HttpPost]
+        public IActionResult UpdateTransportStatus([FromBody] TransportStatusRequest request)
+        {
+            int? userId = HttpContext.Session.GetInt32("UserId");
+
+            var parameters = new DynamicParameters();
+            parameters.Add("@TransportID", request.TransportId);
+            parameters.Add("@IsActive", request.IsActive);
+            parameters.Add("@LoggedInUserId", userId);
+
+            var result = _sqlHelper.QuerySingleOrDefault<int>("USP_Transport_ActiveInActive", parameters);
+
+            if (result == 1)
+                return Json(new { success = true, message = "Transport status updated." });
+            else
+                return Json(new { success = false, message = "Failed to update transport status." });
+        }
+
+
+        [HttpGet]
+        public IActionResult GetTransportById(int id)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add("@TransportID", id);
+
+            var transport = _sqlHelper.QuerySingleOrDefault<TransportConfigModel>("USP_Transport_GetById", parameters);
+            if (transport != null)
+                return Json(transport);
+            else
+                return NotFound();
+        }
+
+        [HttpPost]
+        public IActionResult SaveTransport([FromBody] TransportConfigModel model)
+        {
+            try
+            {
+                int? userId = HttpContext.Session.GetInt32("UserId");
+
+                var parameters = new DynamicParameters();
+                parameters.Add("@TransportID", model.TransportId);
+                parameters.Add("@TransportName", model.TransportName);
+                parameters.Add("@ContactPerson", model.ContactPerson);
+                parameters.Add("@MobileNumber", model.MobileNumber);
+                parameters.Add("@Email", model.Email);
+                parameters.Add("@AddressLine1", model.AddressLine1);
+                parameters.Add("@AddressLine2", model.AddressLine2);
+                parameters.Add("@City", model.City);
+                parameters.Add("@State", model.State);
+                parameters.Add("@Pincode", model.Pincode);
+                parameters.Add("@Country", model.Country);
+                parameters.Add("@LoggedInUserId", userId);
+
+                var result = _sqlHelper.QuerySingleOrDefault<dynamic>("USP_Transport_InsertUpdate", parameters);
+                int status = result?.Status ?? 0;
+
+                if (status == 1)
+                    return Json(new { success = true, message = "Transport saved successfully." });
+                else if (status == 2)
+                    return Json(new { success = false, message = "Transport with the same name exists but is inactive." });
+                else if (status == 3)
+                    return Json(new { success = false, message = "Transport with the same name already exists." });
+                else
+                    return Json(new { success = false, message = "Failed to save transport." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error saving transport.");
+                return Json(new { success = false, message = "Error saving transport." });
+            }
+        }
+
+        [HttpPost]
+        public IActionResult UpdateTransportDisplayOrder(int transportId, int oldSeq, int newSeq)
+        {
+            try
+            {
+                int? userId = HttpContext.Session.GetInt32("UserId");
+
+                var parameters = new DynamicParameters();
+                parameters.Add("@TransportId", transportId);
+                parameters.Add("@OldSeq", oldSeq);
+                parameters.Add("@NewSeq", newSeq);
+                parameters.Add("@ModifiedBy", userId);
+
+                var result = _sqlHelper.ExecuteScalar<int>("USP_Transport_ChangeDisplayOrder", parameters);
+
+                if (result == 1)
+                {
+                    return Json(new { success = true, message = "Transport order updated successfully." });
+                }
+                else
+                {
+                    return Json(new { success = false, message = "Failed to update transport order." });
+                }
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "An error occurred while updating transport order.",
+                    error = ex.Message
+                });
+            }
+        }
+
     }
 }

@@ -1,0 +1,62 @@
+﻿@model KSTraders.Models.MasterMaintenance.TransportConfigModel
+
+<div class="container-fluid px-3">
+    <input type="hidden" id="TransportId" value="0" />
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Transport Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="TransportName" maxlength="200"/>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Contact Person</label>
+            <input type="text" class="form-control" id="ContactPerson" maxlength="100" />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Mobile Number</label>
+            <input type="text" class="form-control" id="MobileNumber" maxlength="20"  />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Email</label>
+            <input type="email" class="form-control" id="Email" maxlength="100"  />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Address Line 1</label>
+            <input type="text" class="form-control" id="AddressLine1" maxlength="200"  />
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Address Line 2</label>
+            <input type="text" class="form-control" id="AddressLine2" maxlength="200" />
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label fw-bold">City</label>
+            <input type="text" class="form-control" id="City" maxlength="100"/>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label fw-bold">State</label>
+            <input type="text" class="form-control" id="State" maxlength="100"/>
+        </div>
+
+        <div class="col-md-4">
+            <label class="form-label fw-bold">Pincode</label>
+            <input type="text" class="form-control" id="Pincode" maxlength="10"/>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label fw-bold">Country</label>
+            <input type="text" class="form-control" id="Country" maxlength="100"/>
+        </div>
+
+        <div class="col-md-6 text-end align-self-end">
+            <label class="form-label d-block invisible">Save</label>
+            <button type="button" id="btnSaveTransport" class="btn btn-primary px-4" onclick="saveTransport()">Save</button>
+        </div>
+    </div>
+</div>
