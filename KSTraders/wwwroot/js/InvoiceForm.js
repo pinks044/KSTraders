@@ -28,7 +28,10 @@ function buildUnitSelect(index, selectedValue) {
         const selected = (selectedValue != null && u.UnitID === selectedValue) ? ' selected' : '';
         options += `<option value="${u.UnitID}"${selected}>${u.Unit}</option>`;
     });
-    return `<select name="InvoiceItems[${index}].UnitId" class="form-select unit-select">${options}</select>`;
+
+    return `<select name="InvoiceItems[${index}].UnitId" class="form-select form-select-sm unit-select unit-sumo">
+                ${options}
+            </select>`;
 }
 
 function getEmptyInvoiceItem() {
@@ -39,15 +42,27 @@ function getEmptyInvoiceItem() {
         UnitPrice: ''
     };
 }
+function initUnitSumoSelects() {
+    $('.unit-sumo').not('.SumoUnder').each(function () {
+        $(this).SumoSelect({
+            search: true,
+            searchText: 'Search Unit...',
+            placeholder: 'Select Unit',
+            forceCustomRendering: true
+        });
+    });
+}
 
 function addInvoiceItemRow() {
     const index = $("#invoiceItemsTable tbody tr").length;
     const newItem = getEmptyInvoiceItem();
     const rowHtml = createInvoiceItemRow(index, newItem);
     $('#invoiceItemsTable tbody').append(rowHtml);
+
+    initUnitSumoSelects();
+
     reindexInvoiceItemRows();
 }
-
 function loadExistingInvoiceItems(items) {
     $("#invoiceItemsTable tbody").empty();
     items.forEach(function (item, index) {
@@ -61,32 +76,54 @@ function loadExistingInvoiceItems(items) {
 function createInvoiceItemRow(index, item) {
     return `
         <tr>
-            <td class="sr-no text-center">${index + 1}</td>
-            <td><input name="InvoiceItems[${index}].GoodsDescription" class="form-control" value="${item.GoodsDescription || ''}" /></td>
-            <td><input name="InvoiceItems[${index}].Quantity" type="number" min="1" class="form-control qty-input" value="${item.Quantity}" /></td>
-            <td>${buildUnitSelect(index, item.UnitId)}</td>
-            <td><input name="InvoiceItems[${index}].UnitPrice" type="number" min="0" step="0.01" class="form-control price-input" value="${item.UnitPrice}" /></td>
-            <td><input type="text" readonly class="form-control amount-field" value="${((item.Quantity || 0) * (item.UnitPrice || 0)).toFixed(2)}" /></td>
-            <td class="text-center align-middle">
-                <button type="button" class="btn btn-sm btn-outline-success add-item-btn"><i class="bi bi-plus-circle"></i></button>
-                <button type="button" class="btn btn-sm btn-danger remove-item-btn">&times;</button>
+            <td class="text-center align-middle" style="width: 50px;">
+                ${index + 1}
+            </td>
+
+            <td style="width: 35%;">
+                <input name="InvoiceItems[${index}].GoodsDescription" 
+                       class="form-control" 
+                       value="${item.GoodsDescription || ''}" />
+            </td>
+
+            <td style="width: 80px;">
+                <input name="InvoiceItems[${index}].Quantity" 
+                       type="number" min="1"
+                       class="form-control form-control-sm qty-input text-end" 
+                       value="${item.Quantity || ''}" />
+            </td>
+
+            <td style="width: 120px;">
+                ${buildUnitSelect(index, item.UnitId || '')}
+            </td>
+
+            <td style="width: 120px;">
+                <input name="InvoiceItems[${index}].UnitPrice" 
+                       type="number" min="0" step="0.01" 
+                       class="form-control form-control-sm price-input text-end" 
+                       value="${item.UnitPrice || ''}" />
+            </td>
+
+            <td style="width: 130px;">
+                <input type="text" readonly 
+                       class="form-control form-control-sm amount-field text-end" 
+                       value="${((item.Quantity || 0) * (item.UnitPrice || 0)).toFixed(2)}" />
+            </td>
+
+            <td class="text-center align-middle" style="width: 100px;">
+                <button type="button" class="btn btn-sm btn-outline-success add-item-btn">
+                    <i class="bi bi-plus-circle"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-danger remove-item-btn">
+                    &times;
+                </button>
             </td>
         </tr>
     `;
 }
 
-function reindexInvoiceItemRows() {
-    $("#invoiceItemsTable tbody tr").each(function (index, tr) {
-        $(tr).find("input, select").each(function () {
-            const name = $(this).attr("name");
-            if (name) {
-                const newName = name.replace(/\[\d+\]/, `[${index}]`);
-                $(this).attr("name", newName);
-            }
-        });
-        $(tr).find(".sr-no").text(index + 1);
-    });
-}
+
+
 
 function recalcTotals() {
     let totalAmount = 0;
@@ -124,6 +161,7 @@ $(document).on("click", ".add-item-btn", function () {
     const index = $("#invoiceItemsTable tbody tr").length;
     const newItem = getEmptyInvoiceItem();
     $(this).closest("tr").after(createInvoiceItemRow(index, newItem));
+    initUnitSumoSelects();
     reindexInvoiceItemRows();
     recalcTotals();
 });

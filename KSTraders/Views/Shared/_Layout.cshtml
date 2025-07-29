@@ -10,9 +10,6 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
 
-    <!-- Site CSS -->
-    <link rel="stylesheet" href="~/css/site.css" />
-
     <!-- jQuery must come first -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
@@ -26,6 +23,10 @@
 
     <!-- Toastr CSS -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
+
+    <!-- Site CSS -->
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="~/css/Invoice.css" asp-append-version="true" />
 
 </head>
 
@@ -64,7 +65,7 @@
                                 </a>
                                 <ul class="collapse list-unstyled ms-3" id="purchaseSubmenu">
                                     <li><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Supplier" ? "active" : "")" asp-controller="Supplier" asp-action="Index">🏭 Suppliers</a></li>
-                                    <li><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Purchase" ? "active" : "")" asp-controller="Purchase" asp-action="Create">➕ New Purchase</a></li>
+                                    <li><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Purchase" ? "active" : "")" asp-controller="Purchase" asp-action="Index">➕ New Purchase</a></li>
                                     <li><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "PurchaseOrder" ? "active" : "")" asp-controller="PurchaseOrder" asp-action="Index">📥 Purchase Orders</a></li>
                                 </ul>
                             </li>

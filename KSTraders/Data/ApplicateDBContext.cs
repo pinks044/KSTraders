@@ -7,10 +7,11 @@ public interface ISqlHelper
 {
     IEnumerable<T> QuerySP<T>(string spName, DynamicParameters parameters, IDbTransaction transaction = null);
     T QuerySingleOrDefault<T>(string spName, DynamicParameters parameters, IDbTransaction transaction = null, CommandType commandType = CommandType.StoredProcedure);
-    GridReader QueryMultipleSP(string storedProcedureName, DynamicParameters parameters);
+    GridReader QueryMultipleSP(string storedProcedureName, DynamicParameters parameters, CommandType commandType = CommandType.StoredProcedure);
     int ExecuteSP(string spName, DynamicParameters parameters, IDbTransaction transaction = null);
     int ExecuteNonQuery(string procedureName, DynamicParameters parameters, CommandType commandType);
     T ExecuteScalar<T>(string spName, DynamicParameters parameters);
+    GridReader ExecuteProcedureWithMultipleResults(string procedureName, object parameters);
 
 }
 
@@ -44,7 +45,7 @@ public class SqlHelper : ISqlHelper
     }
 
     //QueryMultipleSP – Get Multiple Records from Multiple Result Sets
-    public GridReader QueryMultipleSP(string storedProcedureName, DynamicParameters parameters)
+    public GridReader QueryMultipleSP(string storedProcedureName, DynamicParameters parameters, CommandType commandType = CommandType.StoredProcedure)
     {
         return _db.QueryMultiple(storedProcedureName, parameters, commandType: CommandType.StoredProcedure);
     }
@@ -64,4 +65,9 @@ public class SqlHelper : ISqlHelper
     {
         return _db.ExecuteScalar<T>(spName, parameters, commandType: CommandType.StoredProcedure);
     }
+    public GridReader ExecuteProcedureWithMultipleResults(string procedureName, object parameters)
+    {
+        return _db.QueryMultiple(procedureName, parameters, commandType: CommandType.StoredProcedure);
+    }
+
 }
