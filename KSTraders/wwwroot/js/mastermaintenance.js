@@ -40,10 +40,19 @@
             $('#Email').val('');
             $('#AddressLine1').val('');
             $('#AddressLine2').val('');
-            $('#City').val('');
-            $('#State').val('');
+            $('#City').attr('data-selected', '').val('');
+            $('#State').attr('data-selected', '').val('');
             $('#Pincode').val('');
-            $('#Country').val('');
+            $('#Country').attr('data-selected', '').val('');
+
+            if (typeof initializeLocationAutofill === 'function') {
+                initializeLocationAutofill({
+                    countrySelector: '#Country',
+                    stateSelector: '#State',
+                    citySelector: '#City',
+                    pincodeSelector: '#Pincode'
+                });
+            }
 
             // Show modal
             $('#transportModal').modal('show');
@@ -476,10 +485,20 @@ function editTransport(transportId) {
                 $('#Email').val(data.Email);
                 $('#AddressLine1').val(data.AddressLine1);
                 $('#AddressLine2').val(data.AddressLine2);
-                $('#City').val(data.City);
-                $('#State').val(data.State);
+                $('#City').attr('data-selected', data.City || '').val(data.City || '');
+                $('#State').attr('data-selected', data.State || '').val(data.State || '');
                 $('#Pincode').val(data.Pincode);
-                $('#Country').val(data.Country);
+                $('#Country').attr('data-selected', data.Country || '').val(data.Country || '');
+
+                if (typeof initializeLocationAutofill === 'function') {
+                    initializeLocationAutofill({
+                        countrySelector: '#Country',
+                        stateSelector: '#State',
+                        citySelector: '#City',
+                        pincodeSelector: '#Pincode'
+                    });
+                }
+
                 $('#transportModal').modal('show');
             }, 100);
         });

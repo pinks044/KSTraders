@@ -35,19 +35,25 @@
 
             <div class="row g-3 mb-3">
                 <div class="col-md-4">
-                    <label asp-for="City" class="form-label fw-semibold"></label>
-                    <input asp-for="City" class="form-control" placeholder="City" />
-                    <span asp-validation-for="City" class="text-danger small"></span>
+                    <label asp-for="Country" class="form-label fw-semibold"></label>
+                    <select asp-for="Country" class="form-select" data-selected="@Model?.Country">
+                        <option value="">Select Country</option>
+                    </select>
+                    <span asp-validation-for="Country" class="text-danger small"></span>
                 </div>
                 <div class="col-md-4">
                     <label asp-for="State" class="form-label fw-semibold"></label>
-                    <input asp-for="State" class="form-control" placeholder="State" />
+                    <select asp-for="State" class="form-select" data-selected="@Model?.State">
+                        <option value="">Select State</option>
+                    </select>
                     <span asp-validation-for="State" class="text-danger small"></span>
                 </div>
                 <div class="col-md-4">
-                    <label asp-for="Country" class="form-label fw-semibold"></label>
-                    <input asp-for="Country" class="form-control" placeholder="Country" />
-                    <span asp-validation-for="Country" class="text-danger small"></span>
+                    <label asp-for="City" class="form-label fw-semibold"></label>
+                    <select asp-for="City" class="form-select" data-selected="@Model?.City">
+                        <option value="">Select City</option>
+                    </select>
+                    <span asp-validation-for="City" class="text-danger small"></span>
                 </div>
             </div>
 
@@ -101,4 +107,15 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/location-autofill.js"></script>
+    <script>
+        $(function () {
+            initializeLocationAutofill({
+                countrySelector: '#Country',
+                stateSelector: '#State',
+                citySelector: '#City',
+                pincodeSelector: '#Pincode'
+            });
+        });
+    </script>
 }
