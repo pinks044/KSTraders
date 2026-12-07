@@ -46,6 +46,7 @@ function initUnitSumoSelects() {
     $('.unit-sumo').not('.SumoUnder').each(function () {
         $(this).SumoSelect({
             search: true,
+            floatWidth: 1200,
             searchText: 'Search Unit...',
             placeholder: 'Select Unit',
             forceCustomRendering: true

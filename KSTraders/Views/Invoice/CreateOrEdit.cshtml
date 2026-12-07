@@ -10,25 +10,24 @@
 <input type="hidden" id="unitOptionsJson" value='@Html.Raw(JsonConvert.SerializeObject(Model.UnitList))' />
 <input type="hidden" id="modelJson" value='@Html.Raw(JsonConvert.SerializeObject(Model))' />
 
-<h2 class="mb-4 text-primary fw-bold border-bottom pb-2">@ViewData["Title"]</h2>
-
-<link rel="stylesheet" href="~/css/Invoice.css" />
+<div class="page-heading">
+    <div>
+        <h2>@ViewData["Title"]</h2>
+        <p>Prepare your bill, add line items, and review the totals.</p>
+    </div>
+        <a asp-controller="Buyer"
+           asp-action="Create"
+           class="btn btn-outline-primary">
+            <i class="bi bi-plus-circle me-2"></i>
+            Add Buyer
+        </a>
+</div>
 
 <form asp-action="@formAction" asp-controller="Invoice" method="post" id="invoiceForm" novalidate>
     @Html.AntiForgeryToken()
     <input type="hidden" asp-for="InvoiceId" />
-    <!-- Right: Add Button -->
-    <div class="d-flex justify-content-end mb-3">
-        <a asp-controller="Buyer"
-           asp-action="Create"
-           class="btn btn-success rounded-pill shadow-sm px-4 py-2 d-inline-flex align-items-center"
-           style="font-size: 0.95rem;">
-            <i class="bi bi-plus-circle me-2"></i>
-            Add Buyer
-        </a>
-    </div>
     <div class="mb-4">
-        <label asp-for="InvoiceDate" class="form-label fw-semibold fs-5">Invoice Date</label>
+        <label asp-for="InvoiceDate" class="form-label">Invoice Date</label>
         <input asp-for="InvoiceDate" type="date" class="form-control form-control-lg shadow-sm" autocomplete="off" />
         <span asp-validation-for="InvoiceDate" class="text-danger"></span>
     </div>
@@ -75,6 +74,7 @@
     <fieldset class="mb-4 bg-white">
         <legend>Invoice Items</legend>
 
+        <div class="item-table-scroll">
         <table class="table table-hover align-middle" id="invoiceItemsTable">
             <thead>
                 <tr>
@@ -146,9 +146,10 @@
                 </tr>
             </tfoot>
         </table>
+        </div>
     </fieldset>
 
-    <div class="mb-4 d-flex flex-wrap gap-3 align-items-center">
+    <div class="form-actions">
         <button id="saveInvoiceBtn" type="submit" class="btn btn-success btn-lg px-4 shadow-sm">
             @((Model.InvoiceId == 0) ? "Save Invoice" : "Update Invoice")
         </button>

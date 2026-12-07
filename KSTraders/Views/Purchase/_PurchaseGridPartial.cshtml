@@ -1,0 +1,55 @@
+@model IEnumerable<KSTraders.Models.Purchase.PurchaseGridModel>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-warning text-center">
+        No purchases found.
+    </div>
+}
+else
+{
+    <table class="table table-bordered table-striped table-hover align-middle text-nowrap">
+        <thead class="table-secondary">
+            <tr>
+                <th class="text-center" style="width:90px;"></th>
+                <th>Bill No</th>
+                <th>Date</th>
+                <th>Supplier</th>
+                <th class="text-end">Total Amount</th>
+                <th class="text-end">Grand Total</th>
+                <th>Payment Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td class="text-center">
+                        <div class="d-flex gap-2 justify-content-center align-items-center p-0">
+                            <a class="p-0" title="View" asp-action="Details" asp-route-id="@p.PurchaseID">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a class="p-0" title="Edit" asp-action="Edit" asp-route-id="@p.PurchaseID">
+                                <img src="~/images/edit-icon.svg" alt="Edit" width="16" height="16" />
+                            </a>
+                            <button type="button"
+                                    class="btn btn-sm p-0 border-0 bg-transparent toggle-active-btn"
+                                    data-id="@p.PurchaseID"
+                                    data-active="@p.IsActive.ToString().ToLower()"
+                                    title="@(p.IsActive ? "Deactivate" : "Activate")">
+                                <img src="~/images/@(p.IsActive ? "active-icon.svg" : "inactive-icon.svg")"
+                                     alt="@(p.IsActive ? "Active" : "Inactive")" width="16" height="16" />
+                            </button>
+                        </div>
+                    </td>
+                    <td>@p.BillNo</td>
+                    <td>@p.PurchaseDate.ToString("dd-MMM-yyyy")</td>
+                    <td>@p.SupplierName</td>
+                    <td class="text-end">@p.TotalAmount?.ToString("N2")</td>
+                    <td class="text-end">@p.GrandTotal?.ToString("N2")</td>
+                    <td>@p.PaymentStatusName</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

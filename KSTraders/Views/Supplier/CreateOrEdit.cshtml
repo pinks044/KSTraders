@@ -4,10 +4,15 @@
     ViewData["Title"] = Model.SupplierID == 0 ? "Create Supplier" : "Edit Supplier";
 }
 
-<div class="card shadow-sm mb-4">
-    <div class="card-header bg-primary text-white fw-semibold">
-        @ViewData["Title"]
+<div class="page-heading">
+    <div>
+        <h2>@ViewData["Title"]</h2>
+        <p>Keep contact details and business addresses in one place.</p>
     </div>
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Back to suppliers</a>
+</div>
+<div class="card mb-4">
+    <div class="card-header"><span class="section-title"><i class="bi bi-building" aria-hidden="true"></i>Supplier information</span></div>
     <div class="card-body">
         <form asp-action="CreateOrEdit" asp-controller="Supplier" method="post" id="supplierForm">
             <input type="hidden" asp-for="SupplierID" />
@@ -81,16 +86,16 @@
                 </div>
             </div>
 
-            <div class="mt-4 d-flex flex-wrap gap-3 align-items-center">
-                <button id="saveSupplierBtn" type="submit" class="btn btn-success btn-lg px-4 shadow-sm">
+            <div class="form-actions">
+                <button id="saveSupplierBtn" type="submit" class="btn btn-primary">
                     @((Model.SupplierID == 0) ? "Save Supplier" : "Update Supplier")
                 </button>
 
-                <a asp-action="Index" class="btn btn-outline-secondary btn-lg px-4 shadow-sm">
+                <a asp-action="Index" class="btn btn-outline-secondary">
                     Cancel
                 </a>
 
-                <button type="button" id="btnClear" class="btn btn-secondary btn-lg px-4 shadow-sm">
+                <button type="button" id="btnClear" class="btn btn-secondary">
                     Clear
                 </button>
             </div>

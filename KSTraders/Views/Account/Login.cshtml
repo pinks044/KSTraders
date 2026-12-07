@@ -4,12 +4,23 @@
     ViewData["IsLoginPage"] = true; // For Layout
 }
 
-<div class="container min-vh-100 d-flex justify-content-center align-items-center">
-    <div class="card shadow-sm p-4" style="max-width: 400px; width: 100%;">
-        <div class="text-center mb-4">
-            <i class="bi bi-person-circle fs-1 text-primary"></i>
-            <h4 class="mt-2">KS Traders Login</h4>
+<div class="login-surface">
+    <div class="login-story">
+        <div class="brand">
+            <span class="brand-mark">KS<span></span></span>
+            <span>KS Traders<small>BUSINESS WORKSPACE</small></span>
         </div>
+        <div>
+            <span class="eyebrow">LESS BUSYWORK. MORE BUSINESS.</span>
+            <h2>A clearer view.<br />A better workday.</h2>
+            <p>Your purchases, invoices, and business relationships. Together in one place.</p>
+        </div>
+        <small>Your everyday business, thoughtfully organized.</small>
+    </div>
+    <div class="login-form-panel">
+        <span class="eyebrow">WELCOME BACK</span>
+        <h1>Sign in to your workspace</h1>
+        <p>Enter your account details to get started.</p>
         <form method="post" action="/Account/Login" novalidate>
             @if (!ViewData.ModelState.IsValid)
             {
@@ -30,7 +41,7 @@
                 <span asp-validation-for="Password" class="text-danger small"></span>
             </div>
 
-            <button type="submit" class="btn btn-primary w-100">🔐 Login</button>
+            <button type="submit" class="btn btn-primary w-100">Sign in <i class="bi bi-arrow-right ms-2" aria-hidden="true"></i></button>
         </form>
     </div>
 </div>

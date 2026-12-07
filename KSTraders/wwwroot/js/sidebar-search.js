@@ -10,7 +10,9 @@ function filterSidebar(query) {
         if (query === '') {
             cat.style.display = '';
             if (submenu) {
-                submenu.classList.remove('show');
+                const isActiveSection = !!submenu.querySelector('.nav-link.active');
+                submenu.classList.toggle('show', isActiveSection);
+                mainLink.setAttribute('aria-expanded', String(isActiveSection));
                 submenu.querySelectorAll('li').forEach(item => {
                     item.style.display = '';
                 });
@@ -37,9 +39,11 @@ function filterSidebar(query) {
 
             if (submenuMatch) {
                 submenu.classList.add('show');
+                mainLink.setAttribute('aria-expanded', 'true');
                 matchFound = true;
             } else {
                 submenu.classList.remove('show');
+                mainLink.setAttribute('aria-expanded', 'false');
             }
         }
 

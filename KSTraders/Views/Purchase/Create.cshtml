@@ -1,197 +1,213 @@
-﻿@model KSTraders.Models.Purchase.PurchaseEntryViewModel
+@model KSTraders.Models.Purchase.PurchaseEntryViewModel
 @using Newtonsoft.Json
 @{
     ViewData["Title"] = Model.PurchaseMaster.PurchaseID == 0 ? "Create Purchase" : "Edit Purchase";
-    var unitListJson = System.Text.Json.JsonSerializer.Serialize(Model.UnitList);
     var isEditMode = Model.PurchaseMaster.PurchaseID != 0;
 }
 
-<h2>@ViewData["Title"]</h2>
-
 <input type="hidden" id="unitOptionsJson" value='@Html.Raw(JsonConvert.SerializeObject(Model.UnitList))' />
 <input type="hidden" id="isEditMode" value="@isEditMode.ToString().ToLower()" />
+<input type="hidden" id="purchaseItemsJson" value='@Html.Raw(System.Net.WebUtility.HtmlEncode(JsonConvert.SerializeObject(Model.PurchaseDetails)))' />
 
-<link rel="stylesheet" href="~/css/site.css" />
-
-<form asp-action="@((bool)isEditMode ? "Edit" : "Create")" method="post">
-    @if (isEditMode)
-    {
-        <input type="hidden" asp-for="PurchaseMaster.PurchaseID" />
-    }
-    <div class="card p-4 mb-4 shadow-sm border-0">
-        <h5 class="fw-bold border-bottom pb-2 mb-3">🏢 Supplier Details</h5>
-        <div class="row g-4 align-items-start mb-4">
-            <div class="col-md-4">
-                <label asp-for="PurchaseMaster.SupplierID" class="form-label fw-semibold">Supplier Name</label>
-                <select asp-for="PurchaseMaster.SupplierID" class="form-select" id="SupplierID">
-                    <option value="">-- Select Supplier --</option>
-                </select>
-            </div>
-            <div class="col-md-4">
-                <label for="SupplierContactPerson" class="form-label fw-semibold">Supplier Contact Person</label>
-                <input type="text" id="SupplierContactPerson" name="SupplierContactPerson" class="form-control" placeholder="Enter Contact Person" />
-            </div>
-            <div class="col-md-2">
-                <label asp-for="PurchaseMaster.PurchaseDate" class="form-label fw-semibold">Date</label>
-                <input asp-for="PurchaseMaster.PurchaseDate" type="date" class="form-control" placeholder="Select Date" />
-            </div>
-            <div class="col-md-2">
-                <label asp-for="PurchaseMaster.BillNo" class="form-label fw-semibold">Bill No</label>
-                <input asp-for="PurchaseMaster.BillNo" class="form-control" placeholder="Enter Bill No" />
-            </div>
+<section class="purchase-page pt-4 px-3 px-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+        <div>
+            <h2 class="fw-bold text-primary mb-0">@ViewData["Title"]</h2>
+            <small class="text-muted">Enter supplier bill details, items and charges</small>
         </div>
-        <div class="mb-4">
-            <h5 class="fw-bold border-bottom pb-2 mb-3">🚛 Transport Details</h5>
-            <div class="row g-3">
-                <div class="col-md-4">
-                    <label asp-for="PurchaseMaster.TransportID" class="form-label fw-semibold">Transport Name</label>
-                    <select asp-for="PurchaseMaster.TransportID" class="form-select" id="TransportID">
-                        <option value="">-- Select Transport --</option>
-                    </select>
-                </div>
-
-                <div class="col-md-4">
-                    <label asp-for="PurchaseMaster.TransportReceivedByID" class="form-label fw-semibold">Transport Received By</label>
-                    <select asp-for="PurchaseMaster.TransportReceivedByID" class="form-select" id="TransportReceivedByID">
-                        <option value="">-- Select Person --</option>
-                    </select>
-                </div>
-
-                <div class="col-md-4">
-                    <label asp-for="PurchaseMaster.TransportPaymentByID" class="form-label fw-semibold">Transport Payment By</label>
-                    <select asp-for="PurchaseMaster.TransportPaymentByID" class="form-select" id="TransportPaymentByID">
-                        <option value="">-- Select Person --</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-        <div class="mb-3">
-            <h5 class="fw-bold border-bottom pb-2 mb-3">💳 Payment Details</h5>
-            <div class="row g-3">
-                <div class="col-md-4">
-                    <label asp-for="PurchaseMaster.PaymentStatusID" class="form-label fw-semibold">Payment Status</label>
-                    <select asp-for="PurchaseMaster.PaymentStatusID" class="form-select" id="PaymentStatusID">
-                        <option value="">-- Select Status --</option>
-                    </select>
-                </div>
-
-                <div class="col-md-4">
-                    <label asp-for="PurchaseMaster.PaymentMadeByID" class="form-label fw-semibold">Payment Made By</label>
-                    <select asp-for="PurchaseMaster.PaymentMadeByID" class="form-select" id="PaymentMadeByID">
-                        <option value="">-- Select Person --</option>
-                    </select>
-                </div>
-
-                <div class="col-md-4">
-                    <label asp-for="PurchaseMaster.Remarks" class="form-label fw-semibold">Remarks</label>
-                    <input asp-for="PurchaseMaster.Remarks" class="form-control" placeholder="Optional notes..." />
-                </div>
-            </div>
-        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Back to List</a>
     </div>
 
-    <h5 class="mb-3 text">Purchase Items</h5>
+    <form asp-action="@(isEditMode ? "Edit" : "Create")" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        @if (isEditMode)
+        {
+            <input type="hidden" asp-for="PurchaseMaster.PurchaseID" />
+        }
 
-    <table class="table table-bordered align-middle text-center" id="tblItems">
-        <thead class="table-light">
-            <tr>
-                <th style="width: 50px;">Sr</th>
-                <th class="text-start">Goods Description</th>
-                <th style="width: 100px;">Qty</th>
-                <th style="width: 60px;">Unit</th>
-                <th style="width: 120px;">Unit Price</th>
-                <th style="width: 130px;">Amount</th>
-                <th style="width: 80px;">Stock?</th>
-                <th style="width: 60px;" class="text-center">
-                    <button type="button" class="btn btn-sm btn-primary" onclick="addRow()">+</button>
-                </th>
-            </tr>
-        </thead>
-        <tbody>
-            <!-- Rows will be dynamically added -->
-        </tbody>
-    </table>
+        <div class="row g-4">
+            <!-- LEFT: details + items -->
+            <div class="col-12">
 
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header"><span class="section-title"><i class="bi bi-building me-1"></i> Supplier &amp; Bill</span></div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6 col-xl-4">
+                                <label asp-for="PurchaseMaster.SupplierID" class="form-label">Supplier Name</label>
+                                <select asp-for="PurchaseMaster.SupplierID" class="form-select" id="SupplierID" asp-items="@(new SelectList(Model.SupplierList, "Id", "Name"))">
+                                    <option value="">-- Select Supplier --</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 col-xl-4">
+                                <label asp-for="PurchaseMaster.SupplierContactPerson" class="form-label">Supplier Contact Person</label>
+                                <input asp-for="PurchaseMaster.SupplierContactPerson" class="form-control" placeholder="Enter Contact Person" />
+                            </div>
+                            <div class="col-md-6 col-xl-2">
+                                <label asp-for="PurchaseMaster.BillNo" class="form-label">Bill No</label>
+                                <input asp-for="PurchaseMaster.BillNo" class="form-control" placeholder="Enter Bill No" />
+                            </div>
+                            <div class="col-md-6 col-xl-2">
+                                <label asp-for="PurchaseMaster.PurchaseDate" class="form-label">Date</label>
+                                <input asp-for="PurchaseMaster.PurchaseDate" type="date" class="form-control" placeholder="Select Date" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-    <!-- Charges Summary -->
-    <div class="card p-4 mt-4 border shadow-sm">
-        <h5 class="fw-bold mb-3">Final Charges Summary</h5>
+                <div class="card shadow-sm">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span class="section-title"><i class="bi bi-box-seam me-1"></i> Purchase Items</span>
+                        <button type="button" class="btn btn-sm btn-primary" onclick="addRow()">
+                            <i class="bi bi-plus-lg me-1"></i> Add Item
+                        </button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive item-table-scroll">
+                            <table class="table align-middle text-center mb-0" id="tblItems">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 50px;">Sr</th>
+                                        <th class="text-start">Goods Description</th>
+                                        <th style="width: 90px;">Qty</th>
+                                        <th style="width: 140px;">Unit</th>
+                                        <th style="width: 110px;">Unit Price</th>
+                                        <th style="width: 120px;">Amount</th>
+                                        <th style="width: 70px;">Stock?</th>
+                                        <th style="width: 50px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Rows will be dynamically added -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
 
-        <div class="row">
-            <div class="col-12 d-flex justify-content-end">
-                <div class="d-flex flex-column gap-2" style="min-width: 350px;">
+            </div>
 
-                    <!-- Bill Amount -->
-                    <div class="d-flex align-items-center">
-                        <label asp-for="PurchaseMaster.BillAmount" class="form-label mb-0 me-2 text-end" style="width: 130px;">Bill Amount</label>
-                        <input asp-for="PurchaseMaster.BillAmount" class="form-control text-end" style="width: 230px;" readonly />
+            <!-- Transport -->
+                    <div class="col-lg-4">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-header"><span class="section-title"><i class="bi bi-truck me-1"></i> Transport</span></div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label asp-for="PurchaseMaster.TransportID" class="form-label">Transport Name</label>
+                                    <select asp-for="PurchaseMaster.TransportID" class="form-select" id="TransportID" asp-items="@(new SelectList(Model.TransportList, "Id", "Name"))">
+                                        <option value="">-- Select Transport --</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label asp-for="PurchaseMaster.TransportReceivedByID" class="form-label">Transport Received By</label>
+                                    <select asp-for="PurchaseMaster.TransportReceivedByID" class="form-select" id="TransportReceivedByID" asp-items="@(new SelectList(Model.TransportReceivedByList, "Id", "Name"))">
+                                        <option value="">-- Select Person --</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label asp-for="PurchaseMaster.TransportPaymentByID" class="form-label">Transport Payment By</label>
+                                    <select asp-for="PurchaseMaster.TransportPaymentByID" class="form-select" id="TransportPaymentByID" asp-items="@(new SelectList(Model.TransportPaymentByList, "Id", "Name"))">
+                                        <option value="">-- Select Person --</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- CGST -->
-                    <div class="d-flex align-items-center">
-                        <label class="form-label mb-0 me-2 text-end" style="width: 130px;">CGST %</label>
-                        <input asp-for="PurchaseMaster.CGST" class="form-control text-end me-2" style="width: 70px;" type="number" step="0.01" onchange="calculateTotals()" />
-                        <input asp-for="PurchaseMaster.CGST_Amount" class="form-control text-end" style="width: 150px;" readonly />
+                    <div class="col-lg-4">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-header"><span class="section-title"><i class="bi bi-credit-card me-1"></i> Payment</span></div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label asp-for="PurchaseMaster.PaymentStatusID" class="form-label">Payment Status</label>
+                                    <select asp-for="PurchaseMaster.PaymentStatusID" class="form-select" id="PaymentStatusID" asp-items="@(new SelectList(Model.PaymentStatusList, "Id", "Name"))">
+                                        <option value="">-- Select Status --</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label asp-for="PurchaseMaster.PaymentMadeByID" class="form-label">Payment Made By</label>
+                                    <select asp-for="PurchaseMaster.PaymentMadeByID" class="form-select" id="PaymentMadeByID" asp-items="@(new SelectList(Model.PaymentMadeByList, "Id", "Name"))">
+                                        <option value="">-- Select Person --</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label asp-for="PurchaseMaster.Remarks" class="form-label">Remarks</label>
+                                    <input asp-for="PurchaseMaster.Remarks" class="form-control" placeholder="Optional notes..." />
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- SGST -->
-                    <div class="d-flex align-items-center">
-                        <label class="form-label mb-0 me-2 text-end" style="width: 130px;">SGST %</label>
-                        <input asp-for="PurchaseMaster.SGST" class="form-control text-end me-2" style="width: 70px;" type="number" step="0.01" onchange="calculateTotals()" />
-                        <input asp-for="PurchaseMaster.SGST_Amount" class="form-control text-end" style="width: 150px;" readonly />
-                    </div>
+            <!-- Charges summary -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-header"><span class="section-title"><i class="bi bi-calculator me-1"></i> Final Charges Summary</span></div>
+                    <div class="card-body">
 
-                    <!-- IGST -->
-                    <div class="d-flex align-items-center">
-                        <label class="form-label mb-0 me-2 text-end" style="width: 130px;">IGST %</label>
-                        <input asp-for="PurchaseMaster.IGST" class="form-control text-end me-2" style="width: 70px;" type="number" step="0.01" onchange="calculateTotals()" />
-                        <input asp-for="PurchaseMaster.IGST_Amount" class="form-control text-end" style="width: 150px;" readonly />
-                    </div>
+                        <div class="summary-row">
+                            <label asp-for="PurchaseMaster.BillAmount">Bill Amount</label>
+                            <input asp-for="PurchaseMaster.BillAmount" class="form-control amt" readonly />
+                        </div>
 
-                    <!-- Discount -->
-                    <div class="d-flex align-items-center">
-                        <label asp-for="PurchaseMaster.Discount" class="form-label mb-0 me-2 text-end" style="width: 130px;">Discount</label>
-                        <input asp-for="PurchaseMaster.Discount" class="form-control text-end" style="width: 230px;" type="number" step="0.01" onchange="calculateTotals()" />
-                    </div>
+                        <div class="summary-divider"></div>
 
-                    <!-- Other Charges -->
-                    <div class="d-flex align-items-center">
-                        <label asp-for="PurchaseMaster.OtherCharges" class="form-label mb-0 me-2 text-end" style="width: 130px;">Other Charges</label>
-                        <input asp-for="PurchaseMaster.OtherCharges" class="form-control text-end" style="width: 230px;" type="number" step="0.01" onchange="calculateTotals()" />
-                    </div>
+                        <div class="summary-row">
+                            <label>CGST %</label>
+                            <input asp-for="PurchaseMaster.CGST" class="form-control pct" type="number" step="0.01" onchange="calculateTotalAmounts()" />
+                            <input asp-for="PurchaseMaster.CGST_Amount" class="form-control amt" readonly />
+                        </div>
+                        <div class="summary-row">
+                            <label>SGST %</label>
+                            <input asp-for="PurchaseMaster.SGST" class="form-control pct" type="number" step="0.01" onchange="calculateTotalAmounts()" />
+                            <input asp-for="PurchaseMaster.SGST_Amount" class="form-control amt" readonly />
+                        </div>
+                        <div class="summary-row">
+                            <label>IGST %</label>
+                            <input asp-for="PurchaseMaster.IGST" class="form-control pct" type="number" step="0.01" onchange="calculateTotalAmounts()" />
+                            <input asp-for="PurchaseMaster.IGST_Amount" class="form-control amt" readonly />
+                        </div>
+                        <div class="summary-row">
+                            <label asp-for="PurchaseMaster.Discount">Discount</label>
+                            <input asp-for="PurchaseMaster.Discount" class="form-control amt" type="number" step="0.01" onchange="calculateTotalAmounts()" />
+                        </div>
 
-                    <!-- Transport Charges -->
-                    <div class="d-flex align-items-center">
-                        <label asp-for="PurchaseMaster.TransportPayment" class="form-label mb-0 me-2 text-end" style="width: 130px;">Transport Payment</label>
-                        <input asp-for="PurchaseMaster.TransportPayment" class="form-control text-end" style="width: 230px;" type="number" step="0.01" onchange="calculateTotals()" />
-                    </div>
+                        <div class="summary-divider"></div>
 
-                    <!-- Total Amount -->
-                    <div class="d-flex align-items-center">
-                        <label asp-for="PurchaseMaster.TotalAmount" class="form-label mb-0 me-2 text-end" style="width: 130px;">Total Amount</label>
-                        <input asp-for="PurchaseMaster.TotalAmount" class="form-control text-end" style="width: 230px;" readonly />
-                    </div>
+                        <div class="summary-row">
+                            <label asp-for="PurchaseMaster.TotalAmount" class="fw-semibold">Total Amount</label>
+                            <input asp-for="PurchaseMaster.TotalAmount" class="form-control amt fw-semibold" readonly />
+                        </div>
 
-                    <!-- Grand Total -->
-                    <div class="d-flex align-items-center">
-                        <label asp-for="PurchaseMaster.GrandTotal" class="form-label mb-0 me-2 text-end fw-bold text-success" style="width: 130px;">Grand Total</label>
-                        <input asp-for="PurchaseMaster.GrandTotal" class="form-control fw-bold text-success text-end" style="width: 230px;" readonly />
-                    </div>
+                        <div class="summary-divider"></div>
 
+                        <div class="summary-row">
+                            <label asp-for="PurchaseMaster.OtherCharges">Other Charges</label>
+                            <input asp-for="PurchaseMaster.OtherCharges" class="form-control amt" type="number" step="0.01" onchange="calculateTotalAmounts()" />
+                        </div>
+                        <div class="summary-row">
+                            <label asp-for="PurchaseMaster.TransportPayment">Transport Payment</label>
+                            <input asp-for="PurchaseMaster.TransportPayment" class="form-control amt" type="number" step="0.01" onchange="calculateTotalAmounts()" />
+                        </div>
+
+                        <div class="grand-total d-flex align-items-center justify-content-between mt-3">
+                            <label asp-for="PurchaseMaster.GrandTotal" class="fw-bold text-success mb-0">Grand Total</label>
+                            <input asp-for="PurchaseMaster.GrandTotal" class="form-control" style="max-width: 170px;" readonly />
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-save me-1"></i> @(isEditMode ? "Update Purchase" : "Save Purchase")
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-    <div class="mt-4 text-end">
-        <button type="submit" class="btn btn-success me-2">
-            @(isEditMode ? "📄 Update Purchase" : "📄 Save Purchase")
-        </button>
-        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-    </div>
-</form>
+    </form>
+</section>
 
 @section Scripts {
 
-    <script src="~/js/Purchase.js"></script>
+    <script src="~/js/Purchase.js" asp-append-version="true"></script>
 }
-

@@ -1,0 +1,78 @@
+@model KSTraders.Models.Purchase.PurchaseViewModel
+
+@{
+    ViewData["Title"] = "Purchase Details";
+    var m = Model.PurchaseMaster;
+}
+
+<section class="pt-4 px-3 px-md-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+        <h2 class="fw-bold text-primary">Purchase Details</h2>
+        <div>
+            <a asp-action="Edit" asp-route-id="@m.PurchaseID" class="btn btn-primary me-2">Edit</a>
+            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+        </div>
+    </div>
+
+    <div class="card p-4 mb-4 shadow-sm border-0">
+        <div class="row g-3">
+            <div class="col-md-3"><div class="text-muted small">Supplier</div><div class="fw-semibold">@m.SupplierName</div></div>
+            <div class="col-md-3"><div class="text-muted small">Contact Person</div><div class="fw-semibold">@m.SupplierContactPerson</div></div>
+            <div class="col-md-3"><div class="text-muted small">Bill No</div><div class="fw-semibold">@m.BillNo</div></div>
+            <div class="col-md-3"><div class="text-muted small">Date</div><div class="fw-semibold">@m.PurchaseDate.ToString("dd-MMM-yyyy")</div></div>
+
+            <div class="col-md-3"><div class="text-muted small">Transport</div><div class="fw-semibold">@m.TransportName</div></div>
+            <div class="col-md-3"><div class="text-muted small">Transport Received By</div><div class="fw-semibold">@m.TransportReceivedByName</div></div>
+            <div class="col-md-3"><div class="text-muted small">Transport Payment By</div><div class="fw-semibold">@m.TransportPaymentByName</div></div>
+            <div class="col-md-3"><div class="text-muted small">Status</div><div class="fw-semibold">@(m.IsActive ? "Active" : "Inactive")</div></div>
+
+            <div class="col-md-3"><div class="text-muted small">Payment Status</div><div class="fw-semibold">@m.PaymentStatusName</div></div>
+            <div class="col-md-3"><div class="text-muted small">Payment Made By</div><div class="fw-semibold">@m.PaymentMadeByName</div></div>
+            <div class="col-md-6"><div class="text-muted small">Remarks</div><div class="fw-semibold">@m.Remarks</div></div>
+        </div>
+    </div>
+
+    <h5 class="mb-3">Purchase Items</h5>
+    <table class="table table-bordered align-middle">
+        <thead class="table-light">
+            <tr>
+                <th style="width:60px;">Sr</th>
+                <th>Goods Description</th>
+                <th class="text-end">Qty</th>
+                <th>Unit</th>
+                <th class="text-end">Unit Price</th>
+                <th class="text-end">Amount</th>
+                <th class="text-center">Stock?</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.PurchaseDetails)
+            {
+                <tr>
+                    <td>@item.SrNo</td>
+                    <td>@item.GoodsDescription</td>
+                    <td class="text-end">@item.Quantity</td>
+                    <td>@item.UnitName</td>
+                    <td class="text-end">@item.UnitPrice.ToString("N2")</td>
+                    <td class="text-end">@item.Subtotal.ToString("N2")</td>
+                    <td class="text-center">@(item.IsStockAvailable == true ? "Yes" : "No")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="card p-4 mt-4 border shadow-sm ms-auto" style="max-width: 420px;">
+        <h5 class="fw-bold mb-3">Charges Summary</h5>
+        <dl class="row mb-0">
+            <dt class="col-7">Bill Amount</dt><dd class="col-5 text-end">@m.BillAmount.ToString("N2")</dd>
+            <dt class="col-7">CGST (@(m.CGST ?? 0)%)</dt><dd class="col-5 text-end">@((m.CGST_Amount ?? 0).ToString("N2"))</dd>
+            <dt class="col-7">SGST (@(m.SGST ?? 0)%)</dt><dd class="col-5 text-end">@((m.SGST_Amount ?? 0).ToString("N2"))</dd>
+            <dt class="col-7">IGST (@(m.IGST ?? 0)%)</dt><dd class="col-5 text-end">@((m.IGST_Amount ?? 0).ToString("N2"))</dd>
+            <dt class="col-7">Discount</dt><dd class="col-5 text-end">@((m.Discount ?? 0).ToString("N2"))</dd>
+            <dt class="col-7">Other Charges</dt><dd class="col-5 text-end">@((m.OtherCharges ?? 0).ToString("N2"))</dd>
+            <dt class="col-7">Transport Payment</dt><dd class="col-5 text-end">@((m.TransportPayment ?? 0).ToString("N2"))</dd>
+            <dt class="col-7">Total Amount</dt><dd class="col-5 text-end">@((m.TotalAmount ?? 0).ToString("N2"))</dd>
+            <dt class="col-7 text-success">Grand Total</dt><dd class="col-5 text-end fw-bold text-success">@((m.GrandTotal ?? 0).ToString("N2"))</dd>
+        </dl>
+    </div>
+</section>

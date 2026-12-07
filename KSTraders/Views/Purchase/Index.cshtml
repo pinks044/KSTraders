@@ -1,11 +1,76 @@
-﻿@{
+@model KSTraders.Models.Purchase.PurchaseIndexViewModel
+
+@{
     ViewData["Title"] = "Purchase List";
 }
 
-<h2>Purchase List</h2>
+<section class="pt-4 px-3 px-md-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-2">
+        <div><h2 class="mb-1">Purchases</h2><p class="page-description">Supplier bills, payments, and purchase records in one place.</p></div>
+        <a asp-action="Create" class="btn btn-primary fw-semibold">
+            <i class="bi bi-plus-circle me-1"></i> New Purchase
+        </a>
+    </div>
 
-<div class="text-end mb-3">
-    <a asp-action="Create" class="btn btn-success">
-        <i class="bi bi-plus-circle"></i> Create New Purchase
-    </a>
-</div>
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-primary text-white fw-semibold">Filter Data</div>
+        <div class="card-body">
+            <form id="filterForm" class="row g-3">
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label">Bill No</label>
+                    <input type="text" name="billNo" class="form-control" placeholder="Bill No" />
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label">Supplier</label>
+                    <select name="supplierId" class="form-select">
+                        <option value="">-- All --</option>
+                        @foreach (var s in Model.SupplierList)
+                        {
+                            <option value="@s.Id">@s.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label">Payment Status</label>
+                    <select name="paymentStatusId" class="form-select">
+                        <option value="">-- All --</option>
+                        @foreach (var p in Model.PaymentStatusList)
+                        {
+                            <option value="@p.Id">@p.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label">From Date</label>
+                    <input type="date" name="fromDate" class="form-control" />
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label">To Date</label>
+                    <input type="date" name="toDate" class="form-control" />
+                </div>
+                <div class="col-md-6 col-xl-2">
+                    <label class="form-label">Status</label>
+                    <select name="isActive" class="form-select">
+                        <option value="">All</option>
+                        <option value="true" selected>Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+                </div>
+                <div class="col-12 mt-3">
+                    <button type="button" id="searchBtn" class="btn btn-primary me-2">Search</button>
+                    <button type="button" id="clearBtn" class="btn btn-secondary">Clear</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="purchaseGrid">
+        @{
+            await Html.RenderPartialAsync("_PurchaseGridPartial", Model.Purchases);
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/purchase-list.js"></script>
+}

@@ -5,7 +5,7 @@
 }
 
 <div class="container my-5">
-    <h2 class="mb-4 border-start border-5 border-success ps-3 fw-bold text-success">Create Buyer</h2>
+    <div class="page-heading"><div><h2>Create Buyer</h2><p>A new relationship starts with the right details.</p></div></div>
 
     <div class="card shadow-sm p-4 bg-white rounded-3">
         <form asp-action="Create" method="post" novalidate>
@@ -86,7 +86,7 @@
                 </div>
             </div>
 
-            <div class="d-flex gap-3">
+            <div class="form-actions">
                 <button type="submit" class="btn btn-success btn-lg d-flex align-items-center">
                     <i class="bi bi-plus-circle me-2"></i> Create Buyer
                 </button>

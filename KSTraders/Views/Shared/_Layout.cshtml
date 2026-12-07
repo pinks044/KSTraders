@@ -4,6 +4,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] - KS Traders</title>
 
     <!-- Bootstrap CSS -->
@@ -25,88 +26,101 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
 
     <!-- Site CSS -->
-    <link rel="stylesheet" href="~/css/site.css" />
     <link rel="stylesheet" href="~/css/Invoice.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 
 </head>
 
-<body class="@(ViewData["IsLoginPage"] as bool? == true ? "login-page" : "")">
+<body class="@(ViewData["IsLoginPage"] as bool? == true ? "login-page" : "workspace-page")">
     @{
-        var isLoggedIn = HttpContextAccessor.HttpContext.Session.GetInt32("UserId") != null;
+        var isLoggedIn = ViewData["IsLoginPage"] as bool? != true && HttpContextAccessor.HttpContext.Session.GetInt32("UserId") != null;
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+        var purchaseOpen = currentController == "Supplier" || currentController == "Purchase" || currentController == "PurchaseOrder";
+        var salesOpen = currentController == "Buyer" || currentController == "Invoice";
     }
 
-    <div class="container-fluid">
-        <div class="row">
+    <a class="skip-link" href="#mainContent">Skip to content</a>
+    <div class="app-shell @(isLoggedIn ? "" : "app-shell-public")">
             @if (isLoggedIn)
             {
-                <!-- Sidebar -->
-                <nav class="col-md-2 d-md-block bg-white sidebar shadow-sm min-vh-100 border-end">
-                    <div class="position-sticky pt-3 d-flex flex-column h-100">
-                        <div class="text-center mb-3">
-                            <h5 class="mt-2 fw-bold">KS Traders</h5>
+                <nav class="offcanvas-lg offcanvas-start app-sidebar sidebar" tabindex="-1" id="appNavigation" aria-label="Main navigation">
+                    <div class="sidebar-inner">
+                        <div class="brand-row">
+                            <a class="brand" asp-controller="Home" asp-action="Index">
+                                <span class="brand-mark">KS<span></span></span>
+                                <span>KS Traders<small>BUSINESS WORKSPACE</small></span>
+                            </a>
+                            <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#appNavigation" aria-label="Close navigation"></button>
                         </div>
 
-                        <!-- Sidebar Search -->
-                        <div class="px-3 mb-3">
-                            <input type="text" class="form-control" placeholder="🔍 Search..." onkeyup="filterSidebar(this.value)" />
+                        <div class="sidebar-search">
+                            <i class="bi bi-search" aria-hidden="true"></i>
+                            <input type="search" class="form-control" placeholder="Find a page..." aria-label="Search navigation" onkeyup="filterSidebar(this.value)" />
                         </div>
-
-                        <ul class="nav flex-column px-2" id="sidebarMenu">
+                        <div class="nav-caption">WORKSPACE</div>
+                        <ul class="nav flex-column" id="sidebarMenu">
                             <li class="nav-item">
                                 <a class="nav-link d-flex align-items-center gap-2 @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">
-                                    🏠 <span>Dashboard</span>
+                                    <i class="bi bi-grid-1x2" aria-hidden="true"></i> <span>Overview</span>
                                 </a>
                             </li>
 
                             <!-- Purchase -->
                             <li class="nav-item">
-                                <a class="nav-link fw-bold text-secondary d-flex justify-content-between align-items-center" data-bs-toggle="collapse" href="#purchaseSubmenu" aria-expanded="false">
-                                    🛒 Purchase <i class="bi bi-chevron-down"></i>
+                                <a class="nav-link nav-group d-flex align-items-center" data-bs-toggle="collapse" href="#purchaseSubmenu" aria-expanded="@purchaseOpen.ToString().ToLower()" aria-controls="purchaseSubmenu">
+                                    <i class="bi bi-bag" aria-hidden="true"></i> <span>Purchasing</span> <i class="bi bi-chevron-down nav-chevron" aria-hidden="true"></i>
                                 </a>
-                                <ul class="collapse list-unstyled ms-3" id="purchaseSubmenu">
-                                    <li><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Supplier" ? "active" : "")" asp-controller="Supplier" asp-action="Index">🏭 Suppliers</a></li>
-                                    <li><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Purchase" ? "active" : "")" asp-controller="Purchase" asp-action="Index">➕ New Purchase</a></li>
-                                    <li><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "PurchaseOrder" ? "active" : "")" asp-controller="PurchaseOrder" asp-action="Index">📥 Purchase Orders</a></li>
+                                <ul class="collapse list-unstyled @(purchaseOpen ? "show" : "")" id="purchaseSubmenu">
+                                    <li><a class="nav-link @(currentController == "Supplier" ? "active" : "")" asp-controller="Supplier" asp-action="Index">Suppliers</a></li>
+                                    <li><a class="nav-link @(currentController == "Purchase" ? "active" : "")" asp-controller="Purchase" asp-action="Index">Purchases</a></li>
+                                    <li><a class="nav-link @(currentController == "PurchaseOrder" ? "active" : "")" asp-controller="PurchaseOrder" asp-action="Index">Purchase Orders</a></li>
                                 </ul>
                             </li>
 
                             <!-- Sales -->
                             <li class="nav-item">
-                                <a class="nav-link fw-bold text-secondary d-flex justify-content-between align-items-center" data-bs-toggle="collapse" href="#salesSubmenu" aria-expanded="false">
-                                    💰 Sales <i class="bi bi-chevron-down"></i>
+                                <a class="nav-link nav-group d-flex align-items-center" data-bs-toggle="collapse" href="#salesSubmenu" aria-expanded="@salesOpen.ToString().ToLower()" aria-controls="salesSubmenu">
+                                    <i class="bi bi-receipt" aria-hidden="true"></i> <span>Sales &amp; billing</span> <i class="bi bi-chevron-down nav-chevron" aria-hidden="true"></i>
                                 </a>
-                                <ul class="collapse list-unstyled ms-3" id="salesSubmenu">
-                                    <li><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Buyer" ? "active" : "")" asp-controller="Buyer" asp-action="BuyerIndex">🧍 Buyers</a></li>
-                                    <li><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Invoice" ? "active" : "")" asp-controller="Invoice" asp-action="Index">🧾 Invoices</a></li>
+                                <ul class="collapse list-unstyled @(salesOpen ? "show" : "")" id="salesSubmenu">
+                                    <li><a class="nav-link @(currentController == "Buyer" ? "active" : "")" asp-controller="Buyer" asp-action="BuyerIndex">Buyers</a></li>
+                                    <li><a class="nav-link @(currentController == "Invoice" ? "active" : "")" asp-controller="Invoice" asp-action="Index">Invoices</a></li>
                                 </ul>
                             </li>
 
                             <!-- Users -->
-                            <li><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "User" ? "active" : "")" asp-controller="User" asp-action="Index">👥 Users</a></li>
+                            <li><a class="nav-link @(currentController == "User" ? "active" : "")" asp-controller="User" asp-action="Index"><i class="bi bi-people" aria-hidden="true"></i> <span>Users</span></a></li>
 
                             <!-- Master Maintenance -->
-                            <li><a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "MasterMaintenance" ? "active" : "")" asp-controller="MasterMaintenance" asp-action="Index">🛠️ Master Maintenance</a></li>
+                            <li><a class="nav-link @(currentController == "MasterMaintenance" ? "active" : "")" asp-controller="MasterMaintenance" asp-action="Index"><i class="bi bi-sliders2" aria-hidden="true"></i> <span>Master maintenance</span></a></li>
 
                             <!-- Logout -->
-                            <li class="nav-item mt-auto">
-                                <a class="nav-link text-danger d-flex align-items-center gap-2" asp-controller="Account" asp-action="Logout">🚪 Logout</a>
+                            <li class="nav-item sidebar-logout">
+                                <a class="nav-link" asp-controller="Account" asp-action="Logout"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> <span>Sign out</span></a>
                             </li>
                         </ul>
+                        <div class="sidebar-note"><span class="workspace-dot"></span> Your business, organized.</div>
                     </div>
                 </nav>
             }
 
-            <!-- Main Content -->
-            <main class="@(isLoggedIn ? "col-md-10" : "col-md-12") ms-sm-auto px-md-4">
+        <div class="app-workspace">
+            @if (isLoggedIn)
+            {
+                <header class="app-topbar">
+                    <div class="d-flex align-items-center gap-3">
+                        <button class="btn btn-outline-secondary nav-toggle d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#appNavigation" aria-controls="appNavigation" aria-label="Open navigation"><i class="bi bi-list" aria-hidden="true"></i></button>
+                        <div class="workspace-location"><span>Workspace</span><i class="bi bi-chevron-right" aria-hidden="true"></i><strong>@ViewData["Title"]</strong></div>
+                    </div>
+                    <div class="topbar-identity"><span class="d-none d-md-inline">@DateTime.Now.ToString("ddd, dd MMM yyyy")</span><span class="workspace-avatar" aria-label="KS Traders workspace">KS</span></div>
+                </header>
+            }
+            <main id="mainContent" class="app-content" tabindex="-1">
                 @RenderBody()
             </main>
+            <footer class="app-footer"><span>&copy; @DateTime.Now.Year KS Traders</span><span>Made for everyday business.</span></footer>
         </div>
     </div>
-
-    <!-- Footer -->
-    <footer class="text-center py-3 text-muted small">
-        &copy; @DateTime.Now.Year - KS Traders
-    </footer>
 
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
@@ -115,7 +129,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 
     <!-- Sidebar JS -->
-    <script src="~/js/sidebar-search.js"></script>
+    <script src="~/js/sidebar-search.js" asp-append-version="true"></script>
 
     <!-- jQuery Validation (Optional) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>

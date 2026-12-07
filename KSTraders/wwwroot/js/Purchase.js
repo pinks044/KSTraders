@@ -6,18 +6,21 @@ let handlerList = [];
 const unitOptions = JSON.parse($('#unitOptionsJson').val());
 
 $(document).ready(function () {
-    loadDropdowns();
-    calculateTotalAmounts();
+    initializeDropdowns();
 
     $('#PurchaseMaster_CGST, #PurchaseMaster_SGST, #PurchaseMaster_IGST, #PurchaseMaster_Discount, #PurchaseMaster_TransportPayment, #PurchaseMaster_OtherCharges')
         .on('input', function () {
             calculateTotalAmounts();
         });
 
-    if ($('#tblItems tbody tr').length === 0) {
+    const existingItems = JSON.parse($('#purchaseItemsJson').val() || '[]');
+    if (existingItems.length > 0) {
+        existingItems.forEach(item => addRow(item));
+    } else {
         addRow();
     }
     reindexRows();
+    calculateTotalAmounts();
 });
 $(document).on('change', 'input[type="checkbox"][name^="PurchaseDetails"][name$=".IsStockAvailable"]', function () {
     const $checkbox = $(this);
@@ -35,65 +38,17 @@ $(document).on('change', 'input[type="checkbox"][name^="PurchaseDetails"][name$=
         }
     }
 });
-function loadDropdowns() {
-    $.ajax({
-        url: '/Purchase/LoadPurchaseDropdowns', // adjust to your controller action
-        type: 'GET',
-        success: function (response) {
-            if (response) {
-                supplierList = response.supplierList || [];
-                transportList = response.transportList || [];
-                paymentStatusList = response.paymentStatusList || [];
-
-                transportReceivedByList = response.transportReceivedByList || []; 
-                transportPaymentByList = response.transportPaymentByList || [];
-                paymentMadeByList = response.paymentMadeByList || [];
-
-                bindDropdown('#SupplierID', supplierList);
-                bindDropdown('#TransportID', transportList);
-                bindDropdown('#PaymentStatusID', paymentStatusList);
-                bindDropdown('#TransportReceivedByID', transportReceivedByList);
-                bindDropdown('#TransportPaymentByID', transportPaymentByList);
-                bindDropdown('#PaymentMadeByID', paymentMadeByList);
-
-            }
-        },
-        error: function () {
-            toastr.error('Failed to load dropdown data');
-        }
-    });
-}
-
-function bindDropdown(selector, list) {
-    const $dropdown = $(selector);
-    $dropdown.empty();
-
-    $dropdown.append($('<option>').val('').text('-- Select --'));
-
-    list.forEach(item => {
-        const value = item.Value ?? item.Id;
-        const text = item.Text ?? item.Name;
-        $dropdown.append($('<option>').val(value).text(text));
-    });
-
-    // Assign class based on selector for SumoSelect targeting
-    if (selector === '#SupplierID') $dropdown.addClass('supplier-dropdown');
-    else if (selector === '#TransportID') $dropdown.addClass('transport-dropdown');
-    else if (selector === '#TransportReceivedByID' || selector === '#TransportPaymentByID' || selector === '#PaymentMadeByID')
-        $dropdown.addClass('handler-dropdown');
-    else if (selector === '#PaymentStatusID') $dropdown.addClass('payment-status-dropdown');
-
-    // Re-initialize SumoSelect
-    $dropdown.SumoSelect({ search: true, searchText: 'Search...', placeholder: '-- Select --' });
-}
 function initializeDropdowns() {
-    $('.supplier-dropdown').SumoSelect({ search: true, searchText: 'Search Supplier...' });
-    $('.transport-dropdown').SumoSelect({ search: true, searchText: 'Search Transport...' });
-    $('.handler-dropdown').SumoSelect({ search: true, searchText: 'Search Handler...' });
-    $('.payment-status-dropdown').SumoSelect({ search: true, searchText: 'Search Status...' });
-   
+    $('#SupplierID, #TransportID, #TransportReceivedByID, #TransportPaymentByID, #PaymentStatusID, #PaymentMadeByID').each(function () {
+        const $dd = $(this);
+        if ($dd.find('option[value=""]').length === 0) {
+            $dd.prepend('<option value="">-- Select --</option>');
+        }
+        if (!$dd.val() || $dd.val() === '0') $dd.val('');
+        if ($dd[0].sumo) { $dd[0].sumo.reload(); return; }
+        $dd.SumoSelect({ search: true, searchText: 'Search...', placeholder: '-- Select --' });
+    });
 }
-
 function buildUnitSelect(index, selectedValue) {
     let options = '<option value="">-- Select Unit --</option>';
     unitOptions.forEach(u => {
@@ -118,7 +73,7 @@ function addRow(item = {}) {
             <td style="width: 25%;">
                 <input name="PurchaseDetails[${index}].GoodsDescription"
                        class="form-control" 
-                       value="${item.GoodsDescription || ''}" required />
+                       value="${escapeHtml(item.GoodsDescription)}" required />
             </td>
 
             <td style="width: 100px;">
@@ -161,11 +116,20 @@ function addRow(item = {}) {
         </tr>`
 
     $('#tblItems tbody').append(row);
-    $('#tblItems tbody tr:last .unit-dropdown').SumoSelect({
+    const $newRow = $('#tblItems tbody tr:last');
+    if (item.IsStockAvailable === false) {
+        $newRow.find('.stock-checkbox').prop('checked', false).trigger('change');
+    }
+    $newRow.find('.unit-dropdown').SumoSelect({
         search: true,
+        floatWidth: 1200,
         searchText: 'Search Unit...'
     });
     reindexRows();
+}
+
+function escapeHtml(value) {
+    return $('<div>').text(value || '').html().replace(/"/g, '&quot;');
 }
 
 

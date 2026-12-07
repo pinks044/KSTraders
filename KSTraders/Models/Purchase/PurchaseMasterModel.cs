@@ -25,6 +25,12 @@
         public int? PaymentStatusID { get; set; }
         public int? PaymentMadeByID { get; set; }
         public string? Remarks { get; set; }
+        public string? SupplierName { get; set; }
+        public string? TransportName { get; set; }
+        public string? TransportReceivedByName { get; set; }
+        public string? TransportPaymentByName { get; set; }
+        public string? PaymentStatusName { get; set; }
+        public string? PaymentMadeByName { get; set; }
         public bool IsActive { get; set; } = true;
         public int CreatedBy { get; set; }
         public DateTime CreatedOn { get; set; }

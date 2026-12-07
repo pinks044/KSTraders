@@ -15,11 +15,16 @@
     }
 }
 
-<h3 class="mb-4">Buyer Master</h3>
+<div class="page-heading">
+    <div><h2>Buyers</h2><p>Manage your customer relationships and contact details.</p></div>
+    <a asp-controller="Buyer" asp-action="Create" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Add Buyer
+    </a>
+</div>
 
-<div class="row align-items-center mb-4">
+<div class="card card-body mb-4">
     <!-- Left: Filter Form -->
-    <div class="col-md-9 col-sm-12">
+    <div>
         <form method="get"
               asp-controller="Buyer"
               asp-action="BuyerIndex"
@@ -66,18 +71,9 @@
         </form>
     </div>
 
-    <!-- Right: Add Button -->
-    <div class="col-md-3 col-sm-12 text-md-end text-sm-start mt-2 mt-md-0">
-        <a asp-controller="Buyer"
-           asp-action="Create"
-           class="btn btn-success rounded-pill shadow-sm px-4 py-2 d-inline-flex align-items-center"
-           style="font-size: 0.95rem;">
-            <i class="bi bi-plus-circle me-2"></i>
-            Add Buyer
-        </a>
-    </div>
 </div>
 
+<div class="table-responsive">
 <table class="table table-bordered table-striped table-hover align-middle text-nowrap">
     <thead class="table-secondary">
         <tr>
@@ -133,16 +129,7 @@
         }
     </tbody>
 </table>
-<style>
-    td, th {
-        vertical-align: middle !important;
-        text-align: center;
-    }
-
-    .form-check-input {
-        cursor: pointer;
-    }
-</style>
+</div>
 
 @section Scripts {
     <script src="~/js/buyer.js"></script>

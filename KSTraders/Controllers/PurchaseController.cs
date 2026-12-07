@@ -19,32 +19,160 @@ namespace KSTraders.Controllers
             _logger = logger;
             _sqlHelper = sqlHelper;
             _unitService = unitService;
-            _unitService = unitService;
         }
 
         public IActionResult Index()
         {
-            return View();
+            var model = new PurchaseIndexViewModel();
+
+            try
+            {
+                using (var multi = _sqlHelper.ExecuteProcedureWithMultipleResults("USP_Purchase_PageLoad", new { }))
+                {
+                    model.SupplierList = multi.Read<LookupModel>().ToList();
+                    multi.Read<LookupModel>(); // transport
+                    multi.Read<LookupModel>(); // received by
+                    multi.Read<LookupModel>(); // payment by
+                    multi.Read<LookupModel>(); // payment made by
+                    model.PaymentStatusList = multi.Read<LookupModel>().ToList();
+                }
+
+                model.Purchases = QueryPurchases(null, null, null, null, null, "true");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error loading purchase list.");
+                TempData["ErrorMessage"] = "Failed to load purchases.";
+            }
+
+            return View(model);
+        }
+
+        [HttpGet]
+        public IActionResult FilterPurchase(string? billNo, int? supplierId, int? paymentStatusId, DateTime? fromDate, DateTime? toDate, string? isActive)
+        {
+            try
+            {
+                var purchases = QueryPurchases(billNo, supplierId, paymentStatusId, fromDate, toDate, isActive);
+                return PartialView("_PurchaseGridPartial", purchases);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error filtering purchases.");
+                return StatusCode(500, "Failed to load purchases.");
+            }
         }
 
         [HttpGet]
         public IActionResult Create()
         {
-            var unitList = _unitService.GetAllUnits();
             var model = new PurchaseEntryViewModel
             {
                 PurchaseMaster = new PurchaseMasterModel
                 {
                     PurchaseDate = DateTime.Today
-                },
-                PurchaseDetails = new List<PurchaseItemModel>
-                {
-                    new PurchaseItemModel()
-                }, 
-                UnitList = unitList 
+                }
             };
+            PopulateLookups(model);
 
             return View("Create", model);
+        }
+
+        [HttpGet]
+        public IActionResult Edit(int id)
+        {
+            var purchase = GetPurchase(id);
+            if (purchase == null)
+            {
+                return NotFound();
+            }
+
+            var model = new PurchaseEntryViewModel
+            {
+                PurchaseMaster = purchase.PurchaseMaster,
+                PurchaseDetails = purchase.PurchaseDetails
+            };
+            PopulateLookups(model);
+
+            return View("Create", model);
+        }
+
+        [HttpGet]
+        public IActionResult Details(int id)
+        {
+            var purchase = GetPurchase(id);
+            if (purchase == null)
+            {
+                return NotFound();
+            }
+
+            return View(purchase);
+        }
+
+        [HttpPost]
+        public IActionResult ToggleActive(int id, bool isActive)
+        {
+            try
+            {
+                var parameters = new DynamicParameters();
+                parameters.Add("@PurchaseID", id);
+                parameters.Add("@IsActive", !isActive);
+                parameters.Add("@ModifiedBy", HttpContext.Session.GetInt32("UserId"));
+
+                _sqlHelper.ExecuteSP("USP_Purchase_ActiveInActive", parameters);
+
+                return Json(new { success = true, newStatus = !isActive });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error toggling purchase status. PurchaseID: {PurchaseID}", id);
+                return Json(new { success = false, message = "Failed to update purchase status." });
+            }
+        }
+
+        private void PopulateLookups(PurchaseEntryViewModel model)
+        {
+            model.UnitList = _unitService.GetAllUnits() ?? new List<UnitModel>();
+
+            using var multi = _sqlHelper.ExecuteProcedureWithMultipleResults("USP_Purchase_PageLoad", new { });
+            model.SupplierList = multi.Read<LookupModel>().ToList();
+            model.TransportList = multi.Read<LookupModel>().ToList();
+            model.TransportReceivedByList = multi.Read<LookupModel>().ToList();
+            model.TransportPaymentByList = multi.Read<LookupModel>().ToList();
+            model.PaymentMadeByList = multi.Read<LookupModel>().ToList();
+            model.PaymentStatusList = multi.Read<LookupModel>().ToList();
+        }
+
+        private List<PurchaseGridModel> QueryPurchases(string? billNo, int? supplierId, int? paymentStatusId, DateTime? fromDate, DateTime? toDate, string? isActive)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add("@BillNo", string.IsNullOrWhiteSpace(billNo) ? null : billNo.Trim());
+            parameters.Add("@SupplierID", supplierId);
+            parameters.Add("@PaymentStatusID", paymentStatusId);
+            parameters.Add("@FromDate", fromDate?.Date, DbType.Date);
+            parameters.Add("@ToDate", toDate?.Date, DbType.Date);
+            parameters.Add("@IsActive", bool.TryParse(isActive, out var active) ? active : (bool?)null);
+
+            return _sqlHelper.QuerySP<PurchaseGridModel>("USP_Purchase_GetFiltered", parameters).ToList();
+        }
+
+        private PurchaseViewModel? GetPurchase(int id)
+        {
+            var parameters = new DynamicParameters();
+            parameters.Add("@PurchaseID", id);
+
+            using var multi = _sqlHelper.QueryMultipleSP("USP_Purchase_GetById", parameters);
+            var master = multi.ReadSingleOrDefault<PurchaseMasterModel>();
+            if (master == null)
+            {
+                return null;
+            }
+
+            return new PurchaseViewModel
+            {
+                PurchaseMaster = master,
+                PurchaseDetails = multi.Read<PurchaseItemModel>().ToList()
+            };
         }
 
         [HttpGet]
@@ -94,13 +222,17 @@ namespace KSTraders.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        public IActionResult Edit(PurchaseEntryViewModel model) => Create(model);
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Create(PurchaseEntryViewModel model)
         {
             try
             {
                 if (!ModelState.IsValid)
                 {
-                    model.UnitList = _unitService.GetAllUnits() ?? new List<UnitModel>();
+                    PopulateLookups(model);
 
                     var errors = ModelState.Values
                         .SelectMany(v => v.Errors)
@@ -135,7 +267,7 @@ namespace KSTraders.Controllers
             {
                 _logger.LogError(ex, "Error occurred while saving purchase. PurchaseID: {PurchaseID}, UserId: {UserId}", model.PurchaseMaster?.PurchaseID, HttpContext.Session.GetInt32("UserId"));
 
-                model.UnitList = _unitService.GetAllUnits();
+                PopulateLookups(model);
                 ModelState.AddModelError("", "An unexpected error occurred while saving the purchase.");
                 return View("Create", model);
             }

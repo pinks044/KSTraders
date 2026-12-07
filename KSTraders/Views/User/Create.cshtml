@@ -5,11 +5,15 @@
 }
 
 <div class="container mt-4">
-    <h2>Create User</h2>
+    <div class="page-heading"><div><h2>Create User</h2><p>Add a member to your business workspace.</p></div></div>
 
-    <form asp-action="Create" method="post">
+    <form asp-action="Create" method="post" class="card card-body user-edit-card">
+        <div class="user-form">
         <partial name="_UserForm" model="Model" />
+        </div>
+        <div class="form-actions">
         <button type="submit" class="btn btn-primary">Save</button>
         <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        </div>
     </form>
 </div>
